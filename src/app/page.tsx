@@ -1,0 +1,232 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import BottomNav, { ActiveTab } from '@/components/BottomNav';
+import CardRadarTab from '@/components/CardRadarTab';
+import HeaderBar from '@/components/HeaderBar';
+import NostradamusTab from '@/components/NostradamusTab';
+import SettingsModal from '@/components/SettingsModal';
+import SquadTab from '@/components/SquadTab';
+import {
+  CURRENT_GAMEWEEK,
+  DEFAULT_FIXTURE_RADAR_ROWS,
+  SUPER_LIG_PLAYERS,
+} from '@/data/superLigSeed';
+import { buildCardPlan } from '@/lib/cardPlanner';
+import { optimizeSquad } from '@/lib/optimizer';
+import {
+  DEFAULT_APP_STATE,
+  loadAppState,
+  PersistedAppState,
+  saveAppState,
+} from '@/lib/storage';
+import { PlayerStatus, RiskMode, StandingsAnalysis, WeeklySyncData } from '@/types/fantasy';
+
+function normalizeName(name: string): string {
+  return name.toLocaleLowerCase('tr-TR').trim();
+}
+
+export default function HomePage() {
+  const [state, setState] = useState<PersistedAppState>(DEFAULT_APP_STATE);
+  const [hydrated, setHydrated] = useState(false);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('squad');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    setState(loadAppState());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    saveAppState(state);
+  }, [state, hydrated]);
+
+  // Apply live-synced injury/suspension status overrides to the player pool
+  const activePlayers = useMemo(() => {
+    const injuryMap = new Map<string, { status: PlayerStatus; note: string }>();
+    for (const report of state.weeklySync.injuries) {
+      injuryMap.set(normalizeName(report.playerName), {
+        status: report.status,
+        note: report.note,
+      });
+    }
+
+    return SUPER_LIG_PLAYERS.map((player) => {
+      const override = injuryMap.get(normalizeName(player.name));
+      if (!override) return player;
+      return {
+        ...player,
+        status: override.status,
+        statusNote: override.note,
+      };
+    });
+  }, [state.weeklySync.injuries]);
+
+  const squad = useMemo(
+    () =>
+      optimizeSquad({
+        players: activePlayers,
+        riskMode: state.riskMode,
+        unlimitedBudget: state.unlimitedBudget,
+        includeDoubtful: state.includeDoubtful,
+        lockedCaptainId: state.lockedCaptainId,
+      }),
+    [
+      activePlayers,
+      state.riskMode,
+      state.unlimitedBudget,
+      state.includeDoubtful,
+      state.lockedCaptainId,
+    ]
+  );
+
+  const cardPlan = useMemo(() => {
+    const rows = state.weeklySync.fixtureRadarRows ?? DEFAULT_FIXTURE_RADAR_ROWS;
+    return buildCardPlan(rows, state.cardInventory, state.weeklySync.gameweek || CURRENT_GAMEWEEK);
+  }, [state.weeklySync.fixtureRadarRows, state.weeklySync.gameweek, state.cardInventory]);
+
+  const handleRiskModeChange = (riskMode: RiskMode) => {
+    setState((prev) => ({ ...prev, riskMode, lockedCaptainId: null }));
+  };
+
+  const handleStandingsAnalyzed = (standingsAnalysis: StandingsAnalysis) => {
+    setState((prev) => ({ ...prev, standingsAnalysis }));
+  };
+
+  const handleToggleUnlimited = () => {
+    setState((prev) => ({ ...prev, unlimitedBudget: !prev.unlimitedBudget }));
+  };
+
+  const handleToggleDoubtful = () => {
+    setState((prev) => ({ ...prev, includeDoubtful: !prev.includeDoubtful }));
+  };
+
+  const handleSelectCaptain = (playerId: string) => {
+    setState((prev) => ({ ...prev, lockedCaptainId: playerId }));
+  };
+
+  const handleResetCaptain = () => {
+    setState((prev) => ({ ...prev, lockedCaptainId: null }));
+  };
+
+  const handleToggleCardUsed = (card: 'tripleCaptain' | 'unlimitedBudget') => {
+    const gw = state.weeklySync.gameweek || CURRENT_GAMEWEEK;
+    setState((prev) => {
+      if (card === 'tripleCaptain') {
+        return {
+          ...prev,
+          cardInventory: {
+            ...prev.cardInventory,
+            tripleCaptainUsedGw: prev.cardInventory.tripleCaptainUsedGw === null ? gw : null,
+          },
+        };
+      }
+      return {
+        ...prev,
+        cardInventory: {
+          ...prev.cardInventory,
+          unlimitedBudgetUsedGw: prev.cardInventory.unlimitedBudgetUsedGw === null ? gw : null,
+        },
+      };
+    });
+  };
+
+  const handleTriggerMidSeasonReset = () => {
+    setState((prev) => ({
+      ...prev,
+      cardInventory: {
+        tripleCaptainUsedGw: null,
+        unlimitedBudgetUsedGw: null,
+        secondHalfResetDone: true,
+      },
+    }));
+  };
+
+  const handleSyncComplete = (weeklySync: WeeklySyncData) => {
+    setState((prev) => ({
+      ...prev,
+      weeklySync: {
+        ...weeklySync,
+        fixtureRadarRows:
+          weeklySync.fixtureRadarRows ??
+          prev.weeklySync.fixtureRadarRows ??
+          DEFAULT_FIXTURE_RADAR_ROWS,
+      },
+    }));
+  };
+
+  const handleSaveApiKey = (apiKey: string) => {
+    setState((prev) => ({ ...prev, apiKey }));
+  };
+
+  const handleResetAllData = () => {
+    setState(DEFAULT_APP_STATE);
+    if (typeof window !== 'undefined') {
+      window.localStorage.clear();
+    }
+  };
+
+  return (
+    <div className="min-h-dvh bg-[#0A0A0C]">
+      <HeaderBar
+        gameweek={state.weeklySync.gameweek || CURRENT_GAMEWEEK}
+        riskMode={state.riskMode}
+        hasApiKey={Boolean(state.apiKey)}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+
+      <main className="mx-auto max-w-[480px] px-3.5 pt-3.5 pb-24">
+        {activeTab === 'squad' && (
+          <SquadTab
+            apiKey={state.apiKey}
+            squad={squad}
+            riskMode={state.riskMode}
+            unlimitedBudget={state.unlimitedBudget}
+            includeDoubtful={state.includeDoubtful}
+            standingsAnalysis={state.standingsAnalysis}
+            onRiskModeChange={handleRiskModeChange}
+            onToggleUnlimited={handleToggleUnlimited}
+            onToggleDoubtful={handleToggleDoubtful}
+            onStandingsAnalyzed={handleStandingsAnalyzed}
+            onSelectCaptain={handleSelectCaptain}
+            onResetCaptain={handleResetCaptain}
+            hasCustomCaptain={Boolean(state.lockedCaptainId)}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        )}
+
+        {activeTab === 'radar' && (
+          <CardRadarTab
+            currentGameweek={state.weeklySync.gameweek || CURRENT_GAMEWEEK}
+            inventory={state.cardInventory}
+            plan={cardPlan}
+            onToggleCardUsed={handleToggleCardUsed}
+            onTriggerMidSeasonReset={handleTriggerMidSeasonReset}
+          />
+        )}
+
+        {activeTab === 'nostradamus' && (
+          <NostradamusTab
+            apiKey={state.apiKey}
+            riskMode={state.riskMode}
+            weeklySync={state.weeklySync}
+            onSyncComplete={handleSyncComplete}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        )}
+      </main>
+
+      <BottomNav activeTab={activeTab} onChange={setActiveTab} />
+
+      <SettingsModal
+        key={settingsOpen ? 'open' : 'closed'}
+        isOpen={settingsOpen}
+        apiKey={state.apiKey}
+        onSaveApiKey={handleSaveApiKey}
+        onResetAllData={handleResetAllData}
+        onClose={() => setSettingsOpen(false)}
+      />
+    </div>
+  );
+}
