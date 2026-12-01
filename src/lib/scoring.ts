@@ -85,7 +85,10 @@ export function scorePlayer(player: Player, riskMode: RiskMode): ScoredPlayer {
     setPieceBonus +
     attackingDefBonus;
 
-  const xP = round2(baseXP);
+  const xP =
+    typeof player.xPOverride === 'number' && Number.isFinite(player.xPOverride)
+      ? round2(Math.max(0, player.xPOverride))
+      : round2(baseXP);
 
   // Risk-mode weighting
   let adjustedScore = xP;

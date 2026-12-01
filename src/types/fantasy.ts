@@ -35,6 +35,7 @@ export interface Player {
   status: PlayerStatus;
   statusNote?: string;
   ceilingRating: number;
+  xPOverride?: number;
   nextFixture: PlayerFixture;
 }
 
@@ -172,3 +173,28 @@ export interface WeeklySyncData {
   injuries: InjuryReport[];
   fixtureRadarRows?: TeamFixtureRow[];
 }
+
+export interface ImportedPlayerOverride {
+  id?: string;
+  name: string;
+  team?: string;
+  teamShort?: string;
+  position?: Position;
+  price?: number;
+  ownership?: number;
+  xP?: number;
+  status?: PlayerStatus;
+  statusNote?: string;
+  ceilingRating?: number;
+  isPenaltyTaker?: boolean;
+  isSetPieceTaker?: boolean;
+  isAttackingDefender?: boolean;
+  nextFixture?: Partial<PlayerFixture>;
+}
+
+export type ImportedCardPlanOverride = Partial<
+  Pick<
+    CardPlanRecommendation,
+    'tripleCaptainWeek' | 'unlimitedBudgetWeek' | 'headline' | 'rationale' | 'preResetWarning'
+  >
+>;

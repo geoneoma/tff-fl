@@ -4,12 +4,15 @@ import { useState } from 'react';
 import {
   Activity,
   AlertOctagon,
+  CheckCircle2,
   Crown,
   ExternalLink,
+  FileJson,
   Loader2,
   RefreshCw,
   Sparkles,
 } from 'lucide-react';
+import JsonImportModal from '@/components/JsonImportModal';
 import { RiskMode, WeeklySyncData } from '@/types/fantasy';
 
 interface NostradamusTabProps {
@@ -17,6 +20,9 @@ interface NostradamusTabProps {
   riskMode: RiskMode;
   weeklySync: WeeklySyncData;
   onSyncComplete: (data: WeeklySyncData) => void;
+  onImportJson: (
+    rawJson: string
+  ) => { ok: true; updatedSections: string[] } | { ok: false; error: string };
   onOpenSettings: () => void;
 }
 
@@ -46,13 +52,17 @@ export default function NostradamusTab({
   riskMode,
   weeklySync,
   onSyncComplete,
+  onImportJson,
   onOpenSettings,
 }: NostradamusTabProps) {
   const [isSyncing, setIsSyncing] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importSuccessMsg, setImportSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleLiveSync = async () => {
     setErrorMsg(null);
+    setImportSuccessMsg(null);
     setIsSyncing(true);
     try {
       const res = await fetch('/api/gemini/weekly-sync', {
@@ -82,7 +92,7 @@ export default function NostradamusTab({
     <div className="space-y-3.5">
       {/* Live Sync Control Bar */}
       <section className="rounded-2xl border border-[#24242C] bg-[#141418] p-3.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-[#00E676]" />
@@ -109,25 +119,46 @@ export default function NostradamusTab({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLiveSync}
-            disabled={isSyncing}
-            className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#00E676] px-3 py-2.5 text-[11px] font-extrabold text-[#0A0A0C] transition hover:brightness-110 active:scale-95 disabled:opacity-60"
-          >
-            {isSyncing ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Güncelleniyor...</span>
-              </>
-            ) : (
-              <>
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span>Haftalık Analizi Güncelle</span>
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleLiveSync}
+              disabled={isSyncing}
+              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#00E676] px-3 py-2 text-[11px] font-extrabold text-[#0A0A0C] transition hover:brightness-110 active:scale-95 disabled:opacity-60"
+            >
+              {isSyncing ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Güncelleniyor...</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Haftalık Analizi Güncelle</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg(null);
+                setImportModalOpen(true);
+              }}
+              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#24242C] bg-[#0A0A0C] px-3 py-2 text-[11px] font-bold text-[#F4F4F6] transition hover:border-[#FF5500]/60 hover:text-[#FF5500] active:scale-95"
+            >
+              <FileJson className="h-3.5 w-3.5 text-[#FF5500]" />
+              <span>JSON İçe Aktar</span>
+            </button>
+          </div>
         </div>
+
+        {importSuccessMsg && (
+          <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-[#00E676]/40 bg-[#00E676]/10 px-3 py-2 text-[11px] text-[#00E676]">
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>{importSuccessMsg}</span>
+          </div>
+        )}
 
         {weeklySync.fallbackNote && !errorMsg && (
           <div className="mt-2 rounded-xl border border-[#FF9F1C]/40 bg-[#FF9F1C]/10 px-3 py-2 text-[10px] text-[#FF9F1C]">
@@ -325,6 +356,20 @@ export default function NostradamusTab({
           ))}
         </div>
       </section>
+
+      <JsonImportModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onApplyJson={(raw) => {
+          const result = onImportJson(raw);
+          if (result.ok) {
+            setImportSuccessMsg(
+              `JSON kaydedildi: ${result.updatedSections.join(', ')} güncellendi.`
+            );
+          }
+          return result;
+        }}
+      />
     </div>
   );
 }

@@ -14,8 +14,10 @@ import {
   getCachedWorkingModel,
   resetCachedWorkingModel,
 } from '../src/lib/geminiSync';
+import { parseAndMergeImportedJson } from '../src/lib/jsonImporter';
 import { optimizeSquad, STANDARD_BUDGET_LIMIT } from '../src/lib/optimizer';
 import { scorePlayer } from '../src/lib/scoring';
+import { DEFAULT_APP_STATE } from '../src/lib/storage';
 import { Player } from '../src/types/fantasy';
 
 test('Seed dataset strictly excludes all Amedspor variants', () => {
@@ -420,4 +422,137 @@ test('extractTextFromGenerateContent skips thought parts and extracts grounding 
   assert.deepEqual(extractGroundingSourcesFromGenerateContent(response), [
     { title: 'TFF Fikstür', url: 'https://tff.org/fikstur' },
   ]);
+});
+
+test('parseAndMergeImportedJson updates captains, injuries, matches, squads, and card radar from fenced JSON', () => {
+  const rawJson = `\`\`\`json
+  {
+    "gameweek": 15,
+    "weekLabel": "15. Hafta JSON Seti",
+    "captainCandidates": [
+      {
+        "playerName": "Victor Osimhen",
+        "team": "Galatasaray",
+        "position": "FWD",
+        "tier": "Banko",
+        "opponent": "Sivasspor (D)",
+        "xP": 10.2,
+        "ownership": 64,
+        "rationale": "Penaltıcı ve yüksek xG."
+      },
+      {
+        "playerName": "Yasaklı Oyuncu",
+        "team": "Amedspor",
+        "position": "FWD",
+        "tier": "Sürpriz",
+        "opponent": "Test",
+        "xP": 15
+      }
+    ],
+    "injuries": [
+      { "playerName": "Mauro Icardi", "team": "Galatasaray", "status": "sakat", "note": "Kadro dışı" },
+      { "playerName": "Test Amed", "team": "Amed SK", "status": "injured", "note": "Filtrelenmeli" }
+    ],
+    "matches": [
+      {
+        "id": "m-15-1",
+        "homeTeam": "Sivasspor",
+        "awayTeam": "Galatasaray",
+        "kickoff": "Pazar 16:00",
+        "predictedScore": "1 - 3",
+        "predictedResult": "MS 2",
+        "confidence": 82,
+        "keyPick": "Osimhen Gol",
+        "reasoning": "Hücum gücü yüksek.",
+        "fdrHome": 5,
+        "fdrAway": 2
+      }
+    ],
+    "playerUpdates": [
+      { "name": "Victor Osimhen", "team": "Galatasaray", "xP": 10.2 }
+    ],
+    "squads": {
+      "balanced": {
+        "formation": "4-4-2",
+        "starters": [
+          { "name": "Fernando Muslera", "team": "Galatasaray", "position": "GK", "xP": 6.1 },
+          { "name": "Victor Osimhen", "team": "Galatasaray", "position": "FWD", "xP": 10.2 }
+        ],
+        "bench": [{ "name": "Mert Günok", "team": "Beşiktaş", "position": "GK", "xP": 4.5 }],
+        "captainId": "Victor Osimhen"
+      },
+      "aggressive": {
+        "starters": [{ "name": "Dušan Tadić", "team": "Fenerbahçe", "position": "MID", "xP": 9.4 }]
+      },
+      "all_in": {
+        "starters": [{ "name": "Barış Alper Yılmaz", "team": "Galatasaray", "position": "MID", "xP": 8.9 }]
+      }
+    },
+    "fixtureRadarRows": [
+      {
+        "team": "Galatasaray",
+        "teamShort": "GS",
+        "isBig4": true,
+        "fixtures": [{ "gameweek": 15, "opponent": "Sivasspor", "opponentShort": "SVS", "isHome": false, "fdr": 2 }]
+      }
+    ],
+    "cardPlan": {
+      "tripleCaptainWeek": 15,
+      "headline": "15. haftada x3 Osimhen zamanı"
+    }
+  }
+  \`\`\``;
+
+  const { nextState, updatedSections } = parseAndMergeImportedJson(rawJson, DEFAULT_APP_STATE);
+
+  assert.equal(nextState.weeklySync.gameweek, 15);
+  assert.equal(nextState.weeklySync.usedModel, 'Manuel JSON');
+  assert.equal(nextState.weeklySync.captainCandidates.length, 1);
+  assert.equal(nextState.weeklySync.captainCandidates[0].x2Points, 20.4);
+  assert.equal(nextState.weeklySync.captainCandidates[0].x3Points, 30.6);
+  assert.equal(nextState.weeklySync.injuries.length, 1);
+  assert.equal(nextState.weeklySync.injuries[0].status, 'injured');
+  assert.equal(nextState.weeklySync.matches.length, 1);
+  assert.equal(nextState.weeklySync.fixtureRadarRows?.length, 1);
+  assert.equal(nextState.importedPlayerOverrides?.[0]?.xP, 10.2);
+  assert.equal(nextState.importedSquads?.balanced?.totalProjectedXP, 26.5);
+  assert.equal(nextState.importedSquads?.aggressive?.riskMode, 'aggressive');
+  assert.equal(nextState.importedSquads?.all_in?.riskMode, 'all_in');
+  assert.equal(nextState.importedCardPlan?.tripleCaptainWeek, 15);
+  assert.ok(updatedSections.includes('Haftanın 3 Kaptan Adayı'));
+  assert.ok(updatedSections.includes('Sakat & Cezalı Radarı'));
+  assert.ok(updatedSections.includes('Kart & Fikstür Radarı'));
+});
+
+test('parseAndMergeImportedJson preserves existing sections on partial JSON and throws on invalid JSON', () => {
+  const partialJson = JSON.stringify({
+    injuries: [{ playerName: 'Test Sakat', team: 'Fenerbahçe', status: 'doubtful', note: 'Hafif ağrı' }],
+  });
+
+  const { nextState } = parseAndMergeImportedJson(partialJson, DEFAULT_APP_STATE);
+  assert.equal(nextState.weeklySync.injuries.length, 1);
+  assert.equal(
+    nextState.weeklySync.matches.length,
+    DEFAULT_APP_STATE.weeklySync.matches.length
+  );
+  assert.equal(
+    nextState.weeklySync.captainCandidates.length,
+    DEFAULT_APP_STATE.weeklySync.captainCandidates.length
+  );
+  assert.deepEqual(nextState.cardInventory, DEFAULT_APP_STATE.cardInventory);
+
+  assert.throws(() => parseAndMergeImportedJson('{bozuk json', DEFAULT_APP_STATE));
+  assert.throws(() => parseAndMergeImportedJson('{"unknown": 123}', DEFAULT_APP_STATE));
+});
+
+test('scorePlayer applies xPOverride while differentiating risk modes', () => {
+  const basePlayer: Player = {
+    ...SUPER_LIG_PLAYERS[0],
+    xPOverride: 9.5,
+  };
+  const balanced = scorePlayer(basePlayer, 'balanced');
+  const allIn = scorePlayer(basePlayer, 'all_in');
+  assert.equal(balanced.xP, 9.5);
+  assert.equal(allIn.xP, 9.5);
+  assert.notEqual(balanced.adjustedScore, allIn.adjustedScore);
 });

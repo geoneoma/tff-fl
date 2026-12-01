@@ -1,5 +1,13 @@
 import { DEFAULT_WEEKLY_SYNC } from '@/data/superLigSeed';
-import { CardInventory, RiskMode, StandingsAnalysis, WeeklySyncData } from '@/types/fantasy';
+import {
+  CardInventory,
+  ImportedCardPlanOverride,
+  ImportedPlayerOverride,
+  RiskMode,
+  SquadResult,
+  StandingsAnalysis,
+  WeeklySyncData,
+} from '@/types/fantasy';
 
 export const STORAGE_KEY = 'tff_fl_engineer_state_v1';
 
@@ -12,6 +20,9 @@ export interface PersistedAppState {
   cardInventory: CardInventory;
   weeklySync: WeeklySyncData;
   lockedCaptainId: string | null;
+  importedPlayerOverrides?: ImportedPlayerOverride[];
+  importedSquads?: Partial<Record<RiskMode, SquadResult>>;
+  importedCardPlan?: ImportedCardPlanOverride | null;
 }
 
 export const DEFAULT_APP_STATE: PersistedAppState = {
@@ -27,6 +38,9 @@ export const DEFAULT_APP_STATE: PersistedAppState = {
   },
   weeklySync: DEFAULT_WEEKLY_SYNC,
   lockedCaptainId: null,
+  importedPlayerOverrides: [],
+  importedSquads: undefined,
+  importedCardPlan: null,
 };
 
 export function loadAppState(): PersistedAppState {
