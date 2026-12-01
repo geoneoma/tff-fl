@@ -197,7 +197,12 @@ export default function CardRadarTab({
         </div>
 
         {/* Matrix Grid */}
-        <div className="mt-3 overflow-x-auto no-scrollbar">
+        {plan.matrixRows.length === 0 ? (
+          <div className="mt-3 rounded-xl border border-dashed border-[#24242C] bg-[#0A0A0C] px-3 py-4 text-center text-[11px] text-[#9A9AA6]">
+            Fikstür matrisi verisi henüz yüklenmedi. Nostradamus sekmesinden <strong className="text-[#F4F4F6]">JSON İçe Aktar</strong> ile <code className="text-[#00E676]">fixtureRadarRows</code> ekleyebilirsin.
+          </div>
+        ) : (
+          <div className="mt-3 overflow-x-auto no-scrollbar">
           <table className="w-full min-w-[360px] border-separate border-spacing-1 text-left">
             <thead>
               <tr>
@@ -265,6 +270,7 @@ export default function CardRadarTab({
             </tbody>
           </table>
         </div>
+        )}
 
         {/* Weekly Big-4 Convergence Breakdown */}
         <div className="mt-3 space-y-1.5 border-t border-[#24242C] pt-3">

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Infinity as InfinityIcon, LayoutGrid, List, ShieldAlert } from 'lucide-react';
+import { FileJson, Infinity as InfinityIcon, LayoutGrid, List, ShieldAlert } from 'lucide-react';
 import PitchView from '@/components/PitchView';
 import PlayerCard from '@/components/PlayerCard';
 import StandingsRiskPanel from '@/components/StandingsRiskPanel';
@@ -23,6 +23,7 @@ interface SquadTabProps {
   onResetCaptain: () => void;
   hasCustomCaptain: boolean;
   onOpenSettings: () => void;
+  onGoToJsonImport?: () => void;
 }
 
 export default function SquadTab({
@@ -40,6 +41,7 @@ export default function SquadTab({
   onResetCaptain,
   hasCustomCaptain,
   onOpenSettings,
+  onGoToJsonImport,
 }: SquadTabProps) {
   const [viewMode, setViewMode] = useState<'pitch' | 'list'>('pitch');
   const [selectedPlayer, setSelectedPlayer] = useState<ScoredPlayer | null>(null);
@@ -148,7 +150,7 @@ export default function SquadTab({
               )}
             </div>
             <div className="mt-0.5 truncate text-xs font-bold text-[#FF5500]">
-              {captain?.name.split(' ').slice(-1)[0]}
+              {captain?.name ? captain.name.split(' ').slice(-1)[0] : '—'}
             </div>
             <div className="num text-[10px] font-semibold text-[#9A9AA6]">
               +{(captain?.xP ?? 0).toFixed(1)} xP
@@ -197,81 +199,110 @@ export default function SquadTab({
         </div>
       </section>
 
-      {viewMode === 'pitch' && (
-        <PitchView
-          starters={squad.starters}
-          bench={squad.bench}
-          captainId={squad.captainId}
-          viceCaptainId={squad.viceCaptainId}
-          selectedPlayerId={selectedPlayer?.id ?? null}
-          onSelectPlayer={handlePitchSelect}
-        />
-      )}
-
-      {/* Selected Player Quick Highlight or Full List */}
-      {selectedPlayer && viewMode === 'pitch' && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#00E676]">
-              Seçili Oyuncu Raporu
-            </span>
+      {squad.starters.length === 0 ? (
+        <section className="rounded-2xl border border-dashed border-[#2A2A35] bg-[#141418] p-5 text-center">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-[#24242C] bg-[#0A0A0C]">
+            <FileJson className="h-5 w-5 text-[#FF5500]" />
+          </div>
+          <h3 className="mt-3 text-sm font-bold text-[#F4F4F6]">Oyuncu Havuzu Boş</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-[#9A9AA6]">
+            Nostradamus sekmesinden <strong className="text-[#F4F4F6]">JSON İçe Aktar</strong> ile
+            güncel haftalık analiz verisini yapıştırarak ilk 11 ve xP hesaplamasını başlat.
+          </p>
+          {onGoToJsonImport && (
             <button
               type="button"
-              onClick={() => setSelectedPlayer(null)}
-              className="text-[11px] text-[#9A9AA6] hover:text-[#F4F4F6]"
+              onClick={onGoToJsonImport}
+              className="mt-3.5 inline-flex items-center gap-1.5 rounded-xl bg-[#00E676] px-4 py-2 text-xs font-extrabold text-[#0A0A0C] transition hover:brightness-110 active:scale-95"
             >
-              Tümünü Göster
+              <FileJson className="h-3.5 w-3.5" />
+              <span>JSON İçe Aktar&apos;a Git</span>
             </button>
-          </div>
-          <PlayerCard
-            player={selectedPlayer}
-            isStarter={squad.starters.some((p) => p.id === selectedPlayer.id)}
-            isCaptain={selectedPlayer.id === squad.captainId}
-            isViceCaptain={selectedPlayer.id === squad.viceCaptainId}
-            isHighlighted
-            onMakeCaptain={onSelectCaptain}
-          />
-        </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {viewMode === 'pitch' && (
+            <PitchView
+              starters={squad.starters}
+              bench={squad.bench}
+              captainId={squad.captainId}
+              viceCaptainId={squad.viceCaptainId}
+              selectedPlayerId={selectedPlayer?.id ?? null}
+              onSelectPlayer={handlePitchSelect}
+            />
+          )}
+
+          {/* Selected Player Quick Highlight or Full List */}
+          {selectedPlayer && viewMode === 'pitch' && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#00E676]">
+                  Seçili Oyuncu Raporu
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlayer(null)}
+                  className="text-[11px] text-[#9A9AA6] hover:text-[#F4F4F6]"
+                >
+                  Tümünü Göster
+                </button>
+              </div>
+              <PlayerCard
+                player={selectedPlayer}
+                isStarter={squad.starters.some((p) => p.id === selectedPlayer.id)}
+                isCaptain={selectedPlayer.id === squad.captainId}
+                isViceCaptain={selectedPlayer.id === squad.viceCaptainId}
+                isHighlighted
+                onMakeCaptain={onSelectCaptain}
+              />
+            </div>
+          )}
+
+          {/* Detailed Player Cards List */}
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#9A9AA6]">
+                İlk 11 Analiz Kartları ({squad.starters.length})
+              </h3>
+              <span className="text-[10px] text-[#646472]">TFF FL Katsayı Sıralı</span>
+            </div>
+
+            {squad.starters.map((player) => (
+              <PlayerCard
+                key={player.id}
+                player={player}
+                isStarter
+                isCaptain={player.id === squad.captainId}
+                isViceCaptain={player.id === squad.viceCaptainId}
+                isHighlighted={selectedPlayer?.id === player.id}
+                onMakeCaptain={onSelectCaptain}
+              />
+            ))}
+
+            {squad.bench.length > 0 && (
+              <>
+                <div className="pt-2 flex items-center justify-between px-1">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#9A9AA6]">
+                    Yedekler ({squad.bench.length})
+                  </h3>
+                </div>
+
+                {squad.bench.map((player) => (
+                  <PlayerCard
+                    key={player.id}
+                    player={player}
+                    isStarter={false}
+                    isCaptain={false}
+                    isViceCaptain={false}
+                    isHighlighted={selectedPlayer?.id === player.id}
+                  />
+                ))}
+              </>
+            )}
+          </section>
+        </>
       )}
-
-      {/* Detailed Player Cards List */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#9A9AA6]">
-            İlk 11 Analiz Kartları ({squad.starters.length})
-          </h3>
-          <span className="text-[10px] text-[#646472]">TFF FL Katsayı Sıralı</span>
-        </div>
-
-        {squad.starters.map((player) => (
-          <PlayerCard
-            key={player.id}
-            player={player}
-            isStarter
-            isCaptain={player.id === squad.captainId}
-            isViceCaptain={player.id === squad.viceCaptainId}
-            isHighlighted={selectedPlayer?.id === player.id}
-            onMakeCaptain={onSelectCaptain}
-          />
-        ))}
-
-        <div className="pt-2 flex items-center justify-between px-1">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#9A9AA6]">
-            Yedekler ({squad.bench.length})
-          </h3>
-        </div>
-
-        {squad.bench.map((player) => (
-          <PlayerCard
-            key={player.id}
-            player={player}
-            isStarter={false}
-            isCaptain={false}
-            isViceCaptain={false}
-            isHighlighted={selectedPlayer?.id === player.id}
-          />
-        ))}
-      </section>
 
       {/* Blacklist Compliance Footer */}
       <div className="flex items-center gap-2 rounded-xl border border-[#24242C] bg-[#141418]/70 px-3 py-2 text-[10px] text-[#646472]">

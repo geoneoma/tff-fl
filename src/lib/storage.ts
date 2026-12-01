@@ -9,7 +9,8 @@ import {
   WeeklySyncData,
 } from '@/types/fantasy';
 
-export const STORAGE_KEY = 'tff_fl_engineer_state_v1';
+const LEGACY_STORAGE_KEY = 'tff_fl_engineer_state_v1';
+export const STORAGE_KEY = 'tff_fl_engineer_state_v2';
 
 export interface PersistedAppState {
   apiKey: string;
@@ -47,7 +48,26 @@ export function loadAppState(): PersistedAppState {
   if (typeof window === 'undefined') return DEFAULT_APP_STATE;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_APP_STATE;
+    if (!raw) {
+      // Migrate only the saved Gemini API key from v1 and purge legacy static seed data
+      const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        try {
+          const legacyParsed = JSON.parse(legacyRaw) as Partial<PersistedAppState>;
+          window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+          if (typeof legacyParsed.apiKey === 'string' && legacyParsed.apiKey.trim()) {
+            return {
+              ...DEFAULT_APP_STATE,
+              apiKey: legacyParsed.apiKey.trim(),
+            };
+          }
+        } catch {
+          window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+        }
+      }
+      return DEFAULT_APP_STATE;
+    }
+
     const parsed = JSON.parse(raw) as Partial<PersistedAppState>;
     return {
       ...DEFAULT_APP_STATE,

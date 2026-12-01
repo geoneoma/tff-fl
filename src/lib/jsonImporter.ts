@@ -1,4 +1,3 @@
-import { SUPER_LIG_PLAYERS } from '@/data/superLigSeed';
 import { isBlacklistedTeam } from '@/lib/blacklist';
 import { extractJsonFromText } from '@/lib/geminiSchemas';
 import { MAX_PLAYERS_PER_CLUB, SQUAD_QUOTAS, STANDARD_BUDGET_LIMIT } from '@/lib/optimizer';
@@ -42,7 +41,7 @@ export const SAMPLE_IMPORT_JSON = `{
   "weekLabel": "15. Hafta · Özel JSON Analizi",
   "captainCandidates": [
     {
-      "playerName": "Victor Osimhen",
+      "playerName": "Örnek Forvet",
       "team": "Galatasaray",
       "position": "FWD",
       "tier": "Banko",
@@ -56,28 +55,20 @@ export const SAMPLE_IMPORT_JSON = `{
   ],
   "injuries": [
     {
-      "playerName": "Mauro Icardi",
-      "team": "Galatasaray",
+      "playerName": "Örnek Sakat Oyuncu",
+      "team": "Fenerbahçe",
       "status": "injured",
       "note": "Sakat — kadro dışı"
     }
   ],
   "playerUpdates": [
     {
-      "name": "Victor Osimhen",
+      "name": "Örnek Forvet",
       "team": "Galatasaray",
       "pos": "FWD",
       "cost": 11.5,
       "xP": 9.8,
       "nextFixture": { "opponent": "Sivasspor", "opponentShort": "SVS", "isHome": false, "fdr": 2 }
-    },
-    {
-      "name": "Dušan Vlahović",
-      "team": "Fenerbahçe",
-      "pos": "FWD",
-      "cost": 9.5,
-      "xP": 9.2,
-      "nextFixture": "Gaziantep FK (E)"
     }
   ]
 }`;
@@ -439,9 +430,6 @@ function normalizePlayerOverrides(raw: unknown): ImportedPlayerOverride[] | unde
   return out;
 }
 
-const SEED_BY_ID = new Map(SUPER_LIG_PLAYERS.map((p) => [p.id, p]));
-const SEED_BY_NAME = new Map(SUPER_LIG_PLAYERS.map((p) => [normalizeFoldedName(p.name), p]));
-
 function hydrateImportedPlayer(
   raw: unknown,
   riskMode: RiskMode,
@@ -450,57 +438,41 @@ function hydrateImportedPlayer(
   if (!isPlainObject(raw)) return null;
   const id = asString(raw.id);
   const name = asString(pickProp(raw, ['name', 'playerName', 'oyuncu']));
-  const seed =
-    (id ? SEED_BY_ID.get(id) : undefined) ??
-    (name ? SEED_BY_NAME.get(normalizeFoldedName(name)) : undefined);
-
-  const team = asString(pickProp(raw, ['team', 'club', 'takim']), seed?.team ?? '');
-  if ((!name && !seed) || !team || isBlacklistedTeam(team)) return null;
+  const team = asString(pickProp(raw, ['team', 'club', 'takim']));
+  if (!name || !team || isBlacklistedTeam(team)) return null;
 
   const xPOverride = asNumber(pickProp(raw, ['xP', 'xp', 'expectedPoints', 'projectedPoints']));
   const parsedNext = extractNextFixtureOverride(raw);
-  const pos = normalizePosition(pickProp(raw, ['position', 'pos', 'mevki', 'role'])) ?? seed?.position ?? 'MID';
-  const price = round1(asNumber(pickProp(raw, ['price', 'cost', 'fiyat', 'value'])) ?? seed?.price ?? 5.5);
+  const pos = normalizePosition(pickProp(raw, ['position', 'pos', 'mevki', 'role'])) ?? 'MID';
+  const price = round1(asNumber(pickProp(raw, ['price', 'cost', 'fiyat', 'value'])) ?? 5.5);
 
   const basePlayer: Player = {
-    id: id || seed?.id || `json-p-${fallbackIndex}`,
-    name: name || seed?.name || 'Oyuncu',
+    id: id || `json-p-${fallbackIndex}`,
+    name,
     team,
-    teamShort: asString(
-      pickProp(raw, ['teamShort', 'short']),
-      seed?.teamShort ?? team.slice(0, 3).toUpperCase()
-    ),
+    teamShort: asString(pickProp(raw, ['teamShort', 'short']), team.slice(0, 3).toUpperCase()),
     position: pos,
     price,
-    ownership: round1(clamp(asNumber(pickProp(raw, ['ownership', 'sahiplik'])) ?? seed?.ownership ?? 15, 0, 100)),
-    baseGoalsPer90: seed?.baseGoalsPer90 ?? 0.25,
-    baseAssistsPer90: seed?.baseAssistsPer90 ?? 0.2,
-    baseCleanSheetRate: seed?.baseCleanSheetRate ?? 0.3,
-    baseSavesPer90: seed?.baseSavesPer90 ?? 0,
-    isPenaltyTaker:
-      typeof raw.isPenaltyTaker === 'boolean' ? raw.isPenaltyTaker : (seed?.isPenaltyTaker ?? false),
-    isSetPieceTaker:
-      typeof raw.isSetPieceTaker === 'boolean' ? raw.isSetPieceTaker : (seed?.isSetPieceTaker ?? false),
+    ownership: round1(clamp(asNumber(pickProp(raw, ['ownership', 'sahiplik'])) ?? 15, 0, 100)),
+    baseGoalsPer90: pos === 'FWD' ? 0.45 : pos === 'MID' ? 0.3 : 0.08,
+    baseAssistsPer90: pos === 'MID' ? 0.35 : 0.15,
+    baseCleanSheetRate: pos === 'GK' || pos === 'DEF' ? 0.38 : 0.2,
+    baseSavesPer90: pos === 'GK' ? 3.5 : 0,
+    isPenaltyTaker: typeof raw.isPenaltyTaker === 'boolean' ? raw.isPenaltyTaker : false,
+    isSetPieceTaker: typeof raw.isSetPieceTaker === 'boolean' ? raw.isSetPieceTaker : false,
     isAttackingDefender:
-      typeof raw.isAttackingDefender === 'boolean'
-        ? raw.isAttackingDefender
-        : (seed?.isAttackingDefender ?? false),
-    status: normalizeStatus(pickProp(raw, ['status', 'durum']), seed?.status ?? 'available'),
-    statusNote: asString(pickProp(raw, ['statusNote', 'note'])) || seed?.statusNote,
-    ceilingRating: asNumber(raw.ceilingRating) ?? seed?.ceilingRating ?? 78,
+      typeof raw.isAttackingDefender === 'boolean' ? raw.isAttackingDefender : pos === 'DEF',
+    status: normalizeStatus(pickProp(raw, ['status', 'durum']), 'available'),
+    statusNote: asString(pickProp(raw, ['statusNote', 'note'])) || undefined,
+    ceilingRating: asNumber(raw.ceilingRating) ?? 78,
     ...(xPOverride !== undefined ? { xPOverride } : {}),
     nextFixture: {
-      opponent: parsedNext?.opponent ?? seed?.nextFixture.opponent ?? 'Rakip',
-      opponentShort:
-        parsedNext?.opponentShort ??
-        seed?.nextFixture.opponentShort ??
-        'RKP',
-      isHome: parsedNext?.isHome ?? seed?.nextFixture.isHome ?? true,
-      fdr: clampFdr(parsedNext?.fdr, seed?.nextFixture.fdr ?? 3),
-      opponentConcededLast5:
-        parsedNext?.opponentConcededLast5 ?? seed?.nextFixture.opponentConcededLast5 ?? 6,
-      opponentCardsLast5:
-        parsedNext?.opponentCardsLast5 ?? seed?.nextFixture.opponentCardsLast5 ?? 10,
+      opponent: parsedNext?.opponent ?? 'Rakip',
+      opponentShort: parsedNext?.opponentShort ?? 'RKP',
+      isHome: parsedNext?.isHome ?? true,
+      fdr: clampFdr(parsedNext?.fdr, 3),
+      opponentConcededLast5: parsedNext?.opponentConcededLast5 ?? 6,
+      opponentCardsLast5: parsedNext?.opponentCardsLast5 ?? 10,
     },
   };
 
@@ -720,11 +692,12 @@ export function parseAndMergeImportedJson(
   const updatedSections: string[] = [];
   let nextWeeklySync = { ...prevState.weeklySync };
   let nextCardInventory: CardInventory = { ...prevState.cardInventory };
-  let nextImportedOverrides = prevState.importedPlayerOverrides ?? [];
-  let nextImportedSquads = prevState.importedSquads;
+  // Strict replace semantics: start fresh so old players/captains/injuries/matches are completely cleared
+  let nextImportedOverrides: ImportedPlayerOverride[] = [];
+  let nextImportedSquads: Partial<Record<RiskMode, SquadResult>> | undefined = undefined;
   let nextImportedCardPlan = prevState.importedCardPlan ?? null;
   let nextRiskMode = prevState.riskMode;
-  let nextLockedCaptainId = prevState.lockedCaptainId;
+  let nextLockedCaptainId: string | null = null;
   let nextStandings: StandingsAnalysis | null = prevState.standingsAnalysis;
 
   const rawGameweek = asNumber(pickProp(parsed, ['gameweek', 'week', 'hafta']));
@@ -743,24 +716,24 @@ export function parseAndMergeImportedJson(
   const captains = normalizeCaptains(
     pickProp(parsed, ['captainCandidates', 'captains', 'kaptanAdaylari'])
   );
+  nextWeeklySync.captainCandidates = captains ?? [];
   if (captains && captains.length > 0) {
-    nextWeeklySync.captainCandidates = captains;
     updatedSections.push('Haftanın 3 Kaptan Adayı');
   }
 
   const injuries = normalizeInjuries(
     pickProp(parsed, ['injuries', 'injuryRadar', 'sakatCezali', 'sakatlar'])
   );
+  nextWeeklySync.injuries = injuries ?? [];
   if (injuries) {
-    nextWeeklySync.injuries = injuries;
     updatedSections.push('Sakat & Cezalı Radarı');
   }
 
   const matches = normalizeMatches(
     pickProp(parsed, ['matches', 'nostradamusMatches', 'fixtures', 'maclar'])
   );
+  nextWeeklySync.matches = matches ?? [];
   if (matches && matches.length > 0) {
-    nextWeeklySync.matches = matches;
     updatedSections.push('Nostradamus Maç Tahminleri');
   }
 
@@ -780,7 +753,7 @@ export function parseAndMergeImportedJson(
     pickProp(parsed, ['cardPlan', 'cardRecommendation']) ?? cardRadarRaw
   );
   if (cardPlanOverride) {
-    nextImportedCardPlan = { ...(nextImportedCardPlan ?? {}), ...cardPlanOverride };
+    nextImportedCardPlan = cardPlanOverride;
     if (!updatedSections.includes('Kart & Fikstür Radarı')) {
       updatedSections.push('Kart & Fikstür Radarı');
     }
@@ -811,7 +784,7 @@ export function parseAndMergeImportedJson(
     pickProp(parsed, ['playerUpdates', 'playerOverrides', 'players', 'oyuncular'])
   );
   if (playerUpdates && playerUpdates.length > 0) {
-    nextImportedOverrides = mergePlayerOverrides(nextImportedOverrides, playerUpdates);
+    nextImportedOverrides = mergePlayerOverrides([], playerUpdates);
     updatedSections.push('Haftanın Kadrosu (Havuz & xP Güncellemesi)');
   }
 
@@ -823,15 +796,13 @@ export function parseAndMergeImportedJson(
 
   const squadsMap = normalizeSquadsMap(rawSquadsInput);
   if (squadsMap) {
-    nextImportedSquads = { ...(nextImportedSquads ?? {}), ...squadsMap };
-    nextLockedCaptainId = null;
+    nextImportedSquads = squadsMap;
     if (!updatedSections.some((s) => s.startsWith('Haftanın Kadrosu'))) {
       updatedSections.push('Haftanın Kadrosu');
     }
   } else if ((playerUpdates && playerUpdates.length > 0) || injuries || (matches && matches.length > 0)) {
-    // Force optimizeSquad to recompute optimal 11 + bench + captain from updated pool
+    // Force optimizeSquad to recompute optimal 11 + bench + captain from the replaced pool
     nextImportedSquads = undefined;
-    nextLockedCaptainId = null;
     if (!updatedSections.some((s) => s.startsWith('Haftanın Kadrosu'))) {
       updatedSections.push('Haftanın Kadrosu');
     }

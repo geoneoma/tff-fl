@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tff-fl-v8';
+const CACHE_NAME = 'tff-fl-v9';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',

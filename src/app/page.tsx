@@ -10,7 +10,6 @@ import SquadTab from '@/components/SquadTab';
 import {
   CURRENT_GAMEWEEK,
   DEFAULT_FIXTURE_RADAR_ROWS,
-  SUPER_LIG_PLAYERS,
 } from '@/data/superLigSeed';
 import { buildCardPlan } from '@/lib/cardPlanner';
 import { parseAndMergeImportedJson } from '@/lib/jsonImporter';
@@ -45,11 +44,11 @@ export default function HomePage() {
     saveAppState(state);
   }, [state, hydrated]);
 
-  // Build active pool: seed pool + fixture sync + upserted playerUpdates + injury radar
+  // Build active pool solely from imported JSON / live data (no static dummy players)
   const activePlayers = useMemo(
     () =>
       buildActivePlayersPool({
-        basePlayers: SUPER_LIG_PLAYERS,
+        basePlayers: [],
         matches: state.weeklySync.matches,
         injuries: state.weeklySync.injuries,
         playerOverrides: state.importedPlayerOverrides,
@@ -244,6 +243,7 @@ export default function HomePage() {
             onResetCaptain={handleResetCaptain}
             hasCustomCaptain={Boolean(state.lockedCaptainId)}
             onOpenSettings={() => setSettingsOpen(true)}
+            onGoToJsonImport={() => setActiveTab('nostradamus')}
           />
         )}
 

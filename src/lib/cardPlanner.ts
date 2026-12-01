@@ -7,10 +7,10 @@ import {
 } from '@/types/fantasy';
 
 const BIG4_CAPTAIN_MAP: Record<string, string> = {
-  GS: 'Victor Osimhen / Barış Alper',
-  FB: 'Dušan Tadić / Y. En-Nesyri',
-  BJK: 'Rafa Silva / C. Immobile',
-  TS: 'Simon Banza / Pedro Malheiro',
+  GS: 'GS Kaptan Adayı',
+  FB: 'FB Kaptan Adayı',
+  BJK: 'BJK Kaptan Adayı',
+  TS: 'TS Kaptan Adayı',
 };
 
 /**

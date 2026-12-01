@@ -9,9 +9,8 @@ import {
 } from '@/types/fantasy';
 
 /**
- * Turkish-safe, diacritic-insensitive normalizer so names like
- * "Dušan Tadić" / "Dusan Tadic", "André Onana" / "Andre Onana",
- * or "Leroy Sané" / "Leroy Sane" match reliably.
+ * Turkish-safe, diacritic-insensitive normalizer so accented and plain
+ * Latin spellings match reliably across imported JSON sections.
  */
 export function normalizeFoldedName(name: string): string {
   return name

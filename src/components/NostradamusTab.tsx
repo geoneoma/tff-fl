@@ -214,7 +214,12 @@ export default function NostradamusTab({
         </div>
 
         <div className="mt-2.5 space-y-2">
-          {weeklySync.captainCandidates.map((cand, idx) => (
+          {weeklySync.captainCandidates.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#24242C] bg-[#0A0A0C] px-3 py-3 text-[11px] text-[#9A9AA6]">
+              Henüz kaptan adayı yüklenmedi. Yukarıdan JSON İçe Aktar veya Haftalık Analizi Güncelle kullan.
+            </div>
+          ) : (
+            weeklySync.captainCandidates.map((cand, idx) => (
             <div
               key={`${cand.playerName}-${idx}`}
               className="rounded-xl border border-[#24242C] bg-[#0A0A0C] p-3"
@@ -258,7 +263,8 @@ export default function NostradamusTab({
               </div>
               <p className="mt-2 text-[11px] leading-snug text-[#C6C6D0]">{cand.rationale}</p>
             </div>
-          ))}
+          ))
+          )}
         </div>
       </section>
 
@@ -271,28 +277,34 @@ export default function NostradamusTab({
           </h3>
         </div>
         <div className="mt-2.5 space-y-1.5">
-          {weeklySync.injuries.map((item, idx) => {
-            const st = INJURY_STYLE[item.status] ?? INJURY_STYLE.doubtful;
-            return (
-              <div
-                key={`${item.playerName}-${idx}`}
-                className="flex items-start justify-between gap-2 rounded-xl border border-[#24242C] bg-[#0A0A0C] px-3 py-2"
-              >
-                <div>
-                  <div className="text-xs font-bold text-[#F4F4F6]">
-                    {item.playerName}{' '}
-                    <span className="font-normal text-[#9A9AA6]">({item.team})</span>
-                  </div>
-                  <p className="mt-0.5 text-[10px] text-[#9A9AA6]">{item.note}</p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[9px] font-extrabold ${st.cls}`}
+          {weeklySync.injuries.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#24242C] bg-[#0A0A0C] px-3 py-3 text-[11px] text-[#9A9AA6]">
+              Kayıtlı sakat veya cezalı raporu bulunmuyor.
+            </div>
+          ) : (
+            weeklySync.injuries.map((item, idx) => {
+              const st = INJURY_STYLE[item.status] ?? INJURY_STYLE.doubtful;
+              return (
+                <div
+                  key={`${item.playerName}-${idx}`}
+                  className="flex items-start justify-between gap-2 rounded-xl border border-[#24242C] bg-[#0A0A0C] px-3 py-2"
                 >
-                  {st.label}
-                </span>
-              </div>
-            );
-          })}
+                  <div>
+                    <div className="text-xs font-bold text-[#F4F4F6]">
+                      {item.playerName}{' '}
+                      <span className="font-normal text-[#9A9AA6]">({item.team})</span>
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-[#9A9AA6]">{item.note}</p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[9px] font-extrabold ${st.cls}`}
+                  >
+                    {st.label}
+                  </span>
+                </div>
+              );
+            })
+          )}
         </div>
       </section>
 
@@ -306,7 +318,12 @@ export default function NostradamusTab({
         </div>
 
         <div className="mt-3 space-y-2">
-          {weeklySync.matches.map((match) => (
+          {weeklySync.matches.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#24242C] bg-[#0A0A0C] px-3 py-3 text-[11px] text-[#9A9AA6]">
+              Maç tahmini bulunmuyor. JSON İçe Aktar ile haftalık fikstür ekleyebilirsin.
+            </div>
+          ) : (
+            weeklySync.matches.map((match) => (
             <article
               key={match.id}
               className="rounded-xl border border-[#24242C] bg-[#0A0A0C] p-3"
@@ -353,7 +370,8 @@ export default function NostradamusTab({
 
               <p className="mt-1.5 text-[11px] leading-snug text-[#9A9AA6]">{match.reasoning}</p>
             </article>
-          ))}
+          ))
+          )}
         </div>
       </section>
 
