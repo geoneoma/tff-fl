@@ -12,10 +12,10 @@ import {
   DEFAULT_FIXTURE_RADAR_ROWS,
   SUPER_LIG_PLAYERS,
 } from '@/data/superLigSeed';
-import { isBlacklistedTeam } from '@/lib/blacklist';
 import { buildCardPlan } from '@/lib/cardPlanner';
 import { parseAndMergeImportedJson } from '@/lib/jsonImporter';
 import { optimizeSquad } from '@/lib/optimizer';
+import { buildActivePlayersPool } from '@/lib/playerPool';
 import {
   DEFAULT_APP_STATE,
   loadAppState,
@@ -23,18 +23,11 @@ import {
   saveAppState,
 } from '@/lib/storage';
 import {
-  ImportedPlayerOverride,
-  Player,
-  PlayerStatus,
   RiskMode,
   SquadResult,
   StandingsAnalysis,
   WeeklySyncData,
 } from '@/types/fantasy';
-
-function normalizeName(name: string): string {
-  return name.toLocaleLowerCase('tr-TR').trim();
-}
 
 export default function HomePage() {
   const [state, setState] = useState<PersistedAppState>(DEFAULT_APP_STATE);
@@ -52,142 +45,23 @@ export default function HomePage() {
     saveAppState(state);
   }, [state, hydrated]);
 
-  // Apply fixture sync, imported player xP/status overrides, and injury radar to the pool
-  const activePlayers = useMemo(() => {
-    const injuryMap = new Map<string, { status: PlayerStatus; note: string }>();
-    for (const report of state.weeklySync.injuries) {
-      injuryMap.set(normalizeName(report.playerName), {
-        status: report.status,
-        note: report.note,
-      });
-    }
-
-    const matchByTeam = new Map<
-      string,
-      { opponent: string; opponentShort: string; isHome: boolean; fdr: 1 | 2 | 3 | 4 | 5 }
-    >();
-    for (const match of state.weeklySync.matches) {
-      matchByTeam.set(normalizeName(match.homeTeam), {
-        opponent: match.awayTeam,
-        opponentShort: match.awayTeam.slice(0, 3).toUpperCase(),
-        isHome: true,
-        fdr: match.fdrHome,
-      });
-      matchByTeam.set(normalizeName(match.awayTeam), {
-        opponent: match.homeTeam,
-        opponentShort: match.homeTeam.slice(0, 3).toUpperCase(),
-        isHome: false,
-        fdr: match.fdrAway,
-      });
-    }
-
-    const overrideById = new Map<string, ImportedPlayerOverride>();
-    const overrideByName = new Map<string, ImportedPlayerOverride>();
-    for (const ov of state.importedPlayerOverrides ?? []) {
-      if (ov.id) overrideById.set(ov.id, ov);
-      if (ov.name) overrideByName.set(normalizeName(ov.name), ov);
-    }
-
-    const matchedKeys = new Set<string>();
-
-    const updatedPool: Player[] = SUPER_LIG_PLAYERS.map((player) => {
-      let nextPlayer: Player = player;
-
-      const matchFixture = matchByTeam.get(normalizeName(player.team));
-      if (matchFixture) {
-        nextPlayer = {
-          ...nextPlayer,
-          nextFixture: {
-            ...nextPlayer.nextFixture,
-            opponent: matchFixture.opponent,
-            opponentShort: matchFixture.opponentShort,
-            isHome: matchFixture.isHome,
-            fdr: matchFixture.fdr,
-          },
-        };
-      }
-
-      const imported = overrideById.get(player.id) ?? overrideByName.get(normalizeName(player.name));
-      if (imported) {
-        if (imported.id) matchedKeys.add(`id:${imported.id}`);
-        if (imported.name) matchedKeys.add(`name:${normalizeName(imported.name)}`);
-        nextPlayer = {
-          ...nextPlayer,
-          ...(imported.price !== undefined ? { price: imported.price } : {}),
-          ...(imported.ownership !== undefined ? { ownership: imported.ownership } : {}),
-          ...(imported.xP !== undefined ? { xPOverride: imported.xP } : {}),
-          ...(imported.status !== undefined ? { status: imported.status } : {}),
-          ...(imported.statusNote !== undefined ? { statusNote: imported.statusNote } : {}),
-          ...(imported.ceilingRating !== undefined ? { ceilingRating: imported.ceilingRating } : {}),
-          ...(imported.isPenaltyTaker !== undefined ? { isPenaltyTaker: imported.isPenaltyTaker } : {}),
-          ...(imported.isSetPieceTaker !== undefined ? { isSetPieceTaker: imported.isSetPieceTaker } : {}),
-          ...(imported.isAttackingDefender !== undefined
-            ? { isAttackingDefender: imported.isAttackingDefender }
-            : {}),
-          ...(imported.nextFixture
-            ? {
-                nextFixture: {
-                  ...nextPlayer.nextFixture,
-                  ...imported.nextFixture,
-                },
-              }
-            : {}),
-        };
-      }
-
-      const injury = injuryMap.get(normalizeName(nextPlayer.name));
-      if (injury) {
-        nextPlayer = {
-          ...nextPlayer,
-          status: injury.status,
-          statusNote: injury.note,
-        };
-      }
-
-      return nextPlayer;
-    });
-
-    // Append custom imported players not present in seed pool
-    let extraIdx = 1;
-    for (const ov of state.importedPlayerOverrides ?? []) {
-      const idMatched = ov.id ? matchedKeys.has(`id:${ov.id}`) : false;
-      const nameMatched = ov.name ? matchedKeys.has(`name:${normalizeName(ov.name)}`) : false;
-      if (idMatched || nameMatched || !ov.team || !ov.position || isBlacklistedTeam(ov.team)) {
-        continue;
-      }
-      const injury = injuryMap.get(normalizeName(ov.name));
-      updatedPool.push({
-        id: ov.id || `imported-p-${extraIdx++}`,
-        name: ov.name,
-        team: ov.team,
-        teamShort: ov.teamShort || ov.team.slice(0, 3).toUpperCase(),
-        position: ov.position,
-        price: ov.price ?? 5.5,
-        ownership: ov.ownership ?? 15,
-        baseGoalsPer90: 0.25,
-        baseAssistsPer90: 0.2,
-        baseCleanSheetRate: 0.3,
-        baseSavesPer90: 0,
-        isPenaltyTaker: ov.isPenaltyTaker ?? false,
-        isSetPieceTaker: ov.isSetPieceTaker ?? false,
-        isAttackingDefender: ov.isAttackingDefender ?? false,
-        status: injury?.status ?? ov.status ?? 'available',
-        statusNote: injury?.note ?? ov.statusNote,
-        ceilingRating: ov.ceilingRating ?? 78,
-        ...(ov.xP !== undefined ? { xPOverride: ov.xP } : {}),
-        nextFixture: {
-          opponent: ov.nextFixture?.opponent ?? 'Rakip',
-          opponentShort: ov.nextFixture?.opponentShort ?? 'RKP',
-          isHome: ov.nextFixture?.isHome ?? true,
-          fdr: ov.nextFixture?.fdr ?? 3,
-          opponentConcededLast5: ov.nextFixture?.opponentConcededLast5 ?? 6,
-          opponentCardsLast5: ov.nextFixture?.opponentCardsLast5 ?? 10,
-        },
-      });
-    }
-
-    return updatedPool;
-  }, [state.weeklySync.injuries, state.weeklySync.matches, state.importedPlayerOverrides]);
+  // Build active pool: seed pool + fixture sync + upserted playerUpdates + injury radar
+  const activePlayers = useMemo(
+    () =>
+      buildActivePlayersPool({
+        basePlayers: SUPER_LIG_PLAYERS,
+        matches: state.weeklySync.matches,
+        injuries: state.weeklySync.injuries,
+        playerOverrides: state.importedPlayerOverrides,
+        captainCandidates: state.weeklySync.captainCandidates,
+      }),
+    [
+      state.weeklySync.matches,
+      state.weeklySync.injuries,
+      state.importedPlayerOverrides,
+      state.weeklySync.captainCandidates,
+    ]
+  );
 
   const squad: SquadResult = useMemo(() => {
     const importedSquad = !state.unlimitedBudget ? state.importedSquads?.[state.riskMode] : undefined;

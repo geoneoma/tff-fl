@@ -16,6 +16,7 @@ import {
 } from '../src/lib/geminiSync';
 import { parseAndMergeImportedJson } from '../src/lib/jsonImporter';
 import { optimizeSquad, STANDARD_BUDGET_LIMIT } from '../src/lib/optimizer';
+import { buildActivePlayersPool, normalizeFoldedName } from '../src/lib/playerPool';
 import { scorePlayer } from '../src/lib/scoring';
 import { DEFAULT_APP_STATE } from '../src/lib/storage';
 import { Player } from '../src/types/fantasy';
@@ -475,17 +476,25 @@ test('parseAndMergeImportedJson updates captains, injuries, matches, squads, and
       "balanced": {
         "formation": "4-4-2",
         "starters": [
-          { "name": "Fernando Muslera", "team": "Galatasaray", "position": "GK", "xP": 6.1 },
-          { "name": "Victor Osimhen", "team": "Galatasaray", "position": "FWD", "xP": 10.2 }
+          { "name": "Fernando Muslera", "team": "Galatasaray", "position": "GK", "price": 5.5, "xP": 6.1 },
+          { "name": "Davinson Sánchez", "team": "Galatasaray", "position": "DEF", "price": 6.0, "xP": 6.5 },
+          { "name": "Jayden Oosterwolde", "team": "Fenerbahçe", "position": "DEF", "price": 5.5, "xP": 6.0 },
+          { "name": "Jonas Svensson", "team": "Beşiktaş", "position": "DEF", "price": 5.0, "xP": 5.8 },
+          { "name": "Pedro Malheiro", "team": "Trabzonspor", "position": "DEF", "price": 5.0, "xP": 5.9 },
+          { "name": "Dušan Tadić", "team": "Fenerbahçe", "position": "MID", "price": 8.5, "xP": 9.4 },
+          { "name": "Sebastian Szymański", "team": "Fenerbahçe", "position": "MID", "price": 7.5, "xP": 8.0 },
+          { "name": "Rafa Silva", "team": "Beşiktaş", "position": "MID", "price": 8.0, "xP": 8.2 },
+          { "name": "Edin Višća", "team": "Trabzonspor", "position": "MID", "price": 6.5, "xP": 6.8 },
+          { "name": "Victor Osimhen", "team": "Galatasaray", "position": "FWD", "price": 10.5, "xP": 10.2 },
+          { "name": "Simon Banza", "team": "Trabzonspor", "position": "FWD", "price": 7.5, "xP": 7.6 }
         ],
-        "bench": [{ "name": "Mert Günok", "team": "Beşiktaş", "position": "GK", "xP": 4.5 }],
+        "bench": [
+          { "name": "Mert Günok", "team": "Beşiktaş", "position": "GK", "price": 4.5, "xP": 4.5 },
+          { "name": "Zeki Yavru", "team": "Samsunspor", "position": "DEF", "price": 4.0, "xP": 4.2 },
+          { "name": "Olivier Ntcham", "team": "Samsunspor", "position": "MID", "price": 5.0, "xP": 5.1 },
+          { "name": "Krzysztof Piątek", "team": "Başakşehir", "position": "FWD", "price": 6.0, "xP": 5.5 }
+        ],
         "captainId": "Victor Osimhen"
-      },
-      "aggressive": {
-        "starters": [{ "name": "Dušan Tadić", "team": "Fenerbahçe", "position": "MID", "xP": 9.4 }]
-      },
-      "all_in": {
-        "starters": [{ "name": "Barış Alper Yılmaz", "team": "Galatasaray", "position": "MID", "xP": 8.9 }]
       }
     },
     "fixtureRadarRows": [
@@ -515,9 +524,9 @@ test('parseAndMergeImportedJson updates captains, injuries, matches, squads, and
   assert.equal(nextState.weeklySync.matches.length, 1);
   assert.equal(nextState.weeklySync.fixtureRadarRows?.length, 1);
   assert.equal(nextState.importedPlayerOverrides?.[0]?.xP, 10.2);
-  assert.equal(nextState.importedSquads?.balanced?.totalProjectedXP, 26.5);
-  assert.equal(nextState.importedSquads?.aggressive?.riskMode, 'aggressive');
-  assert.equal(nextState.importedSquads?.all_in?.riskMode, 'all_in');
+  assert.equal(nextState.importedSquads?.balanced?.starters.length, 11);
+  assert.equal(nextState.importedSquads?.balanced?.bench.length, 4);
+  assert.equal(nextState.importedSquads?.balanced?.totalProjectedXP, 90.7);
   assert.equal(nextState.importedCardPlan?.tripleCaptainWeek, 15);
   assert.ok(updatedSections.includes('Haftanın 3 Kaptan Adayı'));
   assert.ok(updatedSections.includes('Sakat & Cezalı Radarı'));
@@ -555,4 +564,107 @@ test('scorePlayer applies xPOverride while differentiating risk modes', () => {
   assert.equal(balanced.xP, 9.5);
   assert.equal(allIn.xP, 9.5);
   assert.notEqual(balanced.adjustedScore, allIn.adjustedScore);
+});
+
+test('Imported new players upsert into pool and trigger valid 100M / quota / club-cap recalculation', () => {
+  const importPayload = JSON.stringify({
+    gameweek: 15,
+    matches: [
+      {
+        homeTeam: 'Fenerbahçe',
+        awayTeam: 'Kasımpaşa',
+        predictedScore: '3 - 0',
+        predictedResult: 'MS 1',
+        fdrHome: 1,
+        fdrAway: 5,
+      },
+    ],
+    injuries: [
+      { playerName: 'Victor Osimhen', team: 'Galatasaray', status: 'sakat', note: 'Sakatlandı' },
+    ],
+    playerUpdates: [
+      { name: 'Dušan Vlahović', team: 'Fenerbahçe', pos: 'FWD', cost: 9.0, xP: 11.4, nextFixture: 'Kasımpaşa (E)' },
+      { name: 'Muhammed Salah', team: 'Galatasaray', pos: 'MID', cost: 9.5, xP: 12.1 },
+      { name: 'Leroy Sané', team: 'Beşiktaş', xP: 10.6, cost: 8.0 },
+      { name: 'André Onana', team: 'Trabzonspor', pos: 'GK', cost: 5.0, xP: 8.4 },
+      { name: 'Yasaklı Yıldız', team: 'Amedspor', pos: 'FWD', cost: 1.0, xP: 99.0 },
+    ],
+  });
+
+  const { nextState } = parseAndMergeImportedJson(importPayload, DEFAULT_APP_STATE);
+  assert.equal(nextState.importedSquads, undefined);
+
+  const pool = buildActivePlayersPool({
+    basePlayers: SUPER_LIG_PLAYERS,
+    matches: nextState.weeklySync.matches,
+    injuries: nextState.weeklySync.injuries,
+    playerOverrides: nextState.importedPlayerOverrides,
+    captainCandidates: nextState.weeklySync.captainCandidates,
+  });
+
+  assertNoBlacklistedPlayers(pool);
+  const foldedNames = new Set(pool.map((p) => normalizeFoldedName(p.name)));
+  assert.ok(foldedNames.has('dusan vlahovic'));
+  assert.ok(foldedNames.has('muhammed salah'));
+  assert.ok(foldedNames.has('leroy sane'));
+  assert.ok(foldedNames.has('andre onana'));
+
+  const vlahovic = pool.find((p) => normalizeFoldedName(p.name) === 'dusan vlahovic');
+  assert.equal(vlahovic?.nextFixture.opponent, 'Kasımpaşa');
+  assert.equal(vlahovic?.nextFixture.isHome, true);
+  assert.equal(vlahovic?.nextFixture.fdr, 1);
+
+  for (const mode of ['balanced', 'aggressive', 'all_in'] as const) {
+    const result = optimizeSquad({
+      players: pool,
+      riskMode: mode,
+      unlimitedBudget: false,
+      includeDoubtful: false,
+    });
+
+    const all15 = [...result.starters, ...result.bench];
+    assert.equal(result.starters.length, 11);
+    assert.equal(result.bench.length, 4);
+    assert.ok(result.totalCost <= STANDARD_BUDGET_LIMIT);
+    assertNoBlacklistedPlayers(all15);
+
+    const posCounts = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+    const clubCounts = new Map<string, number>();
+    for (const p of all15) {
+      posCounts[p.position]++;
+      clubCounts.set(p.team, (clubCounts.get(p.team) ?? 0) + 1);
+      assert.notEqual(normalizeFoldedName(p.name), 'victor osimhen');
+    }
+
+    assert.deepEqual(posCounts, { GK: 2, DEF: 5, MID: 5, FWD: 3 });
+    for (const [, cnt] of clubCounts) {
+      assert.ok(cnt <= 3);
+    }
+
+    const starterFolded = new Set(result.starters.map((p) => normalizeFoldedName(p.name)));
+    assert.ok(starterFolded.has('muhammed salah'));
+    assert.ok(starterFolded.has('dusan vlahovic'));
+    assert.ok(starterFolded.has('andre onana'));
+  }
+});
+
+test('Diacritic-insensitive matching updates existing player in-place without duplicating', () => {
+  const { nextState } = parseAndMergeImportedJson(
+    JSON.stringify({
+      playerUpdates: [{ name: 'Dusan Tadic', team: 'Fenerbahçe', xP: 11.1, cost: 8.8 }],
+    }),
+    DEFAULT_APP_STATE
+  );
+
+  const pool = buildActivePlayersPool({
+    basePlayers: SUPER_LIG_PLAYERS,
+    matches: nextState.weeklySync.matches,
+    injuries: nextState.weeklySync.injuries,
+    playerOverrides: nextState.importedPlayerOverrides,
+  });
+
+  const tadicMatches = pool.filter((p) => normalizeFoldedName(p.name) === 'dusan tadic');
+  assert.equal(tadicMatches.length, 1);
+  assert.equal(tadicMatches[0].xPOverride, 11.1);
+  assert.equal(tadicMatches[0].price, 8.8);
 });
