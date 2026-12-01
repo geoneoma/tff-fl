@@ -42,8 +42,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cleanBase64 = body.imageBase64.replace(/^data:image\/[a-zA-Z+.-]+;base64,/, '');
-    const mimeType = body.mimeType || 'image/png';
+    const cleanBase64 = body.imageBase64.replace(/^data:image\/[^;]+;base64,/, '');
+    const rawMime = (body.mimeType || 'image/png').toLowerCase();
+    const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
 
     const client = new GoogleGenAI({ apiKey });
 
@@ -55,13 +56,18 @@ export async function POST(req: NextRequest) {
           'Sen TFF Fantezi Lig puan durumu görsel analiz uzmanısın. Yüklenen özel lig tablosu ekran görüntüsünden kullanıcının sırasını (vurgulanan veya "Sen/Ben/Kullanıcı" satırı, net değilse en olası satır), toplam takım sayısını, lider puanını, kullanıcının puanını, liderle puan farkını ve bir üst sıradaki rakiple farkını yüksek doğrulukla çıkar. Sadece JSON döndür.',
         input: [
           {
-            type: 'text',
-            text: 'Bu TFF Fantezi Lig özel lig puan tablosu ekran görüntüsünü analiz et. Liderle olan puan farkını (gapToLeader) ve bir üst sıradaki rakibi (nextRivalName, gapToNextRival) tespit edip Türkçe kısa taktik notu (tacticalNote) üret.',
-          },
-          {
-            type: 'image',
-            data: cleanBase64,
-            mime_type: mimeType,
+            type: 'user_input',
+            content: [
+              {
+                type: 'text',
+                text: 'Bu TFF Fantezi Lig özel lig puan tablosu ekran görüntüsünü analiz et. Liderle olan puan farkını (gapToLeader) ve bir üst sıradaki rakibi (nextRivalName, gapToNextRival) tespit edip Türkçe kısa taktik notu (tacticalNote) üret.',
+              },
+              {
+                type: 'image',
+                data: cleanBase64,
+                mime_type: mimeType,
+              },
+            ],
           },
         ],
         response_format: {
