@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenAI } from '@google/genai';
 import {
   extractJsonFromText,
   standingsJsonSchema,
   standingsZodSchema,
 } from '@/lib/geminiSchemas';
 import {
+  extractTextFromGenerateContent,
   isAuthError,
   isQuota429Error,
-  runWeeklySyncWithFallback,
+  postGenerateContent,
 } from '@/lib/geminiSync';
 import { RiskMode, StandingsAnalysis } from '@/types/fantasy';
 
@@ -46,39 +46,37 @@ export async function POST(req: NextRequest) {
     const rawMime = (body.mimeType || 'image/png').toLowerCase();
     const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
 
-    const client = new GoogleGenAI({ apiKey });
-
-    const result = await runWeeklySyncWithFallback(false, (attempt) =>
-      client.interactions.create({
-        model: attempt.model,
-        store: false,
-        system_instruction:
-          'Sen TFF Fantezi Lig puan durumu görsel analiz uzmanısın. Yüklenen özel lig tablosu ekran görüntüsünden kullanıcının sırasını (vurgulanan veya "Sen/Ben/Kullanıcı" satırı, net değilse en olası satır), toplam takım sayısını, lider puanını, kullanıcının puanını, liderle puan farkını ve bir üst sıradaki rakiple farkını yüksek doğrulukla çıkar. Sadece JSON döndür.',
-        input: [
+    const response = await postGenerateContent(apiKey, {
+      systemInstruction: {
+        parts: [
           {
-            type: 'user_input',
-            content: [
-              {
-                type: 'text',
-                text: 'Bu TFF Fantezi Lig özel lig puan tablosu ekran görüntüsünü analiz et. Liderle olan puan farkını (gapToLeader) ve bir üst sıradaki rakibi (nextRivalName, gapToNextRival) tespit edip Türkçe kısa taktik notu (tacticalNote) üret.',
-              },
-              {
-                type: 'image',
-                data: cleanBase64,
-                mime_type: mimeType,
-              },
-            ],
+            text: 'Sen TFF Fantezi Lig puan durumu görsel analiz uzmanısın. Yüklenen özel lig tablosu ekran görüntüsünden kullanıcının sırasını (vurgulanan veya "Sen/Ben/Kullanıcı" satırı, net değilse en olası satır), toplam takım sayısını, lider puanını, kullanıcının puanını, liderle puan farkını ve bir üst sıradaki rakiple farkını yüksek doğrulukla çıkar. Sadece JSON döndür.',
           },
         ],
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: standingsJsonSchema,
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: 'Bu TFF Fantezi Lig özel lig puan tablosu ekran görüntüsünü analiz et. Liderle olan puan farkını (gapToLeader) ve bir üst sıradaki rakibi (nextRivalName, gapToNextRival) tespit edip Türkçe kısa taktik notu (tacticalNote) üret.',
+            },
+            {
+              inlineData: {
+                mimeType,
+                data: cleanBase64,
+              },
+            },
+          ],
         },
-      })
-    );
+      ],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: standingsJsonSchema as unknown as Record<string, unknown>,
+      },
+    });
 
-    const parsedRaw = extractJsonFromText(result.interaction.output_text);
+    const outputText = extractTextFromGenerateContent(response);
+    const parsedRaw = extractJsonFromText(outputText);
     const parsed = standingsZodSchema.parse(parsedRaw);
 
     const gapToLeader = Math.max(

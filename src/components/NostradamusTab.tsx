@@ -49,7 +49,6 @@ export default function NostradamusTab({
   onOpenSettings,
 }: NostradamusTabProps) {
   const [isSyncing, setIsSyncing] = useState(false);
-  const [useSearchGrounding, setUseSearchGrounding] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleLiveSync = async () => {
@@ -65,7 +64,6 @@ export default function NostradamusTab({
         body: JSON.stringify({
           riskMode,
           currentGameweek: weeklySync.gameweek,
-          useSearchGrounding,
         }),
       });
       const data = await res.json();
@@ -104,7 +102,7 @@ export default function NostradamusTab({
                 {weeklySync.isLiveSynced
                   ? weeklySync.usedGrounding
                     ? 'Google Search Canlı'
-                    : `AI Analiz • ${weeklySync.usedModel ?? 'gemini-3.5-flash-lite'}`
+                    : `AI Analiz • ${weeklySync.usedModel ?? 'gemini-2.5-flash'}`
                   : 'Hazır Analiz Seti'}
               </span>
               <span className="num">{weeklySync.syncedAt}</span>
@@ -120,7 +118,7 @@ export default function NostradamusTab({
             {isSyncing ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>{useSearchGrounding ? 'Aranıyor...' : 'Güncelleniyor...'}</span>
+                <span>Güncelleniyor...</span>
               </>
             ) : (
               <>
@@ -130,23 +128,6 @@ export default function NostradamusTab({
             )}
           </button>
         </div>
-
-        <label className="mt-2.5 flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#24242C] bg-[#0A0A0C] px-3 py-2">
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold text-[#F4F4F6]">
-              Canlı Web Arama (Google Search)
-            </div>
-            <div className="text-[10px] text-[#9A9AA6]">
-              Ücretsiz API&apos;de 429 alırsa otomatik standart moda geçer
-            </div>
-          </div>
-          <input
-            type="checkbox"
-            checked={useSearchGrounding}
-            onChange={(e) => setUseSearchGrounding(e.target.checked)}
-            className="h-4 w-4 shrink-0 accent-[#00E676]"
-          />
-        </label>
 
         {weeklySync.fallbackNote && !errorMsg && (
           <div className="mt-2 rounded-xl border border-[#FF9F1C]/40 bg-[#FF9F1C]/10 px-3 py-2 text-[10px] text-[#FF9F1C]">

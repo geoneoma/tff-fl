@@ -4,11 +4,11 @@ import { DEFAULT_FIXTURE_RADAR_ROWS, SUPER_LIG_PLAYERS } from '../src/data/super
 import { assertNoBlacklistedPlayers, isBlacklistedTeam } from '../src/lib/blacklist';
 import { buildCardPlan } from '../src/lib/cardPlanner';
 import {
-  buildWeeklySyncAttempts,
-  FALLBACK_WEEKLY_MODEL,
-  PRIMARY_WEEKLY_MODEL,
-  runWeeklySyncWithFallback,
-  SECONDARY_WEEKLY_MODEL,
+  buildGenerateContentUrl,
+  extractGroundingSourcesFromGenerateContent,
+  extractTextFromGenerateContent,
+  GEMINI_MODEL,
+  generateWeeklySyncWithSearchFallback,
 } from '../src/lib/geminiSync';
 import { optimizeSquad, STANDARD_BUDGET_LIMIT } from '../src/lib/optimizer';
 import { scorePlayer } from '../src/lib/scoring';
@@ -204,115 +204,105 @@ test('Card planner enforces zero-cash policy and assigns distinct pre-reset week
   assert.equal(/199\s*TL|Satın Al/i.test(plan.headline + ' ' + plan.rationale), false);
 });
 
-test('Weekly sync default mode starts with gemini-3.5-flash-lite without grounding and falls back through gemini-3.1-flash-lite and gemini-3.6-flash on 429', async () => {
-  const attempts = buildWeeklySyncAttempts(false);
-  assert.deepEqual(attempts, [
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
-    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
-    { model: FALLBACK_WEEKLY_MODEL, useGrounding: false },
-  ]);
-
-  const seen: Array<{ model: string; useGrounding: boolean }> = [];
-  const res = await runWeeklySyncWithFallback(false, async (attempt) => {
-    seen.push(attempt);
-    if (attempt.model === PRIMARY_WEEKLY_MODEL || attempt.model === SECONDARY_WEEKLY_MODEL) {
-      const err = new Error('429 RESOURCE_EXHAUSTED quota exceeded');
-      (err as Error & { status?: number }).status = 429;
-      throw err;
-    }
-    return { output_text: '{"ok":true}' };
-  });
-
-  assert.deepEqual(seen, [
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
-    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
-    { model: FALLBACK_WEEKLY_MODEL, useGrounding: false },
-  ]);
-  assert.equal(res.model, FALLBACK_WEEKLY_MODEL);
-  assert.equal(res.usedGrounding, false);
-  assert.ok(res.fallbackNote?.includes(FALLBACK_WEEKLY_MODEL));
+test('buildGenerateContentUrl targets v1beta gemini-2.5-flash generateContent endpoint', () => {
+  const url = buildGenerateContentUrl('test-key+123');
+  assert.equal(
+    url,
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=test-key%2B123'
+  );
 });
 
-test('Weekly sync grounding mode strips google_search on 429 (limit: 0) and falls back through secondary and tertiary models if needed', async () => {
-  // Case 1: grounding fails with 429 limit: 0 -> succeeds on primary model without grounding
-  const seen1: Array<{ model: string; useGrounding: boolean }> = [];
-  const res1 = await runWeeklySyncWithFallback(true, async (attempt) => {
-    seen1.push(attempt);
-    if (attempt.useGrounding) {
-      const err = new Error('429 Quota exceeded for google_search_grounding, limit: 0');
-      (err as Error & { status?: number }).status = 429;
-      throw err;
-    }
-    return { output_text: '{"ok":true}' };
-  });
+test('Weekly sync tries googleSearch first and falls back to tools-free request on 429 or 400', async () => {
+  for (const statusCode of [429, 400]) {
+    const sentPayloads: Array<Record<string, unknown>> = [];
+    const mockFetch: typeof fetch = async (_url, init) => {
+      const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      sentPayloads.push(body);
+      if ('tools' in body) {
+        return new Response(
+          JSON.stringify({ error: { code: statusCode, message: `Error ${statusCode}` } }),
+          { status: statusCode, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: '{"ok":true}' }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
 
-  assert.deepEqual(seen1, [
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: true },
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
-  ]);
-  assert.equal(res1.model, PRIMARY_WEEKLY_MODEL);
-  assert.equal(res1.usedGrounding, false);
-  assert.ok(res1.fallbackNote?.includes('grounding'));
+    const result = await generateWeeklySyncWithSearchFallback(
+      'key',
+      (useGoogleSearch) => ({
+        contents: [{ parts: [{ text: 'prompt' }] }],
+        ...(useGoogleSearch ? { tools: [{ googleSearch: {} }] } : {}),
+      }),
+      mockFetch
+    );
 
-  // Case 2: grounding and primary fail -> succeeds on gemini-3.1-flash-lite without grounding
-  const seen2: Array<{ model: string; useGrounding: boolean }> = [];
-  const res2 = await runWeeklySyncWithFallback(true, async (attempt) => {
-    seen2.push(attempt);
-    if (attempt.useGrounding || attempt.model === PRIMARY_WEEKLY_MODEL) {
-      const err = new Error('429 Too Many Requests');
-      (err as Error & { status?: number }).status = 429;
-      throw err;
-    }
-    return { output_text: '{"ok":true}' };
-  });
-
-  assert.deepEqual(seen2, [
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: true },
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
-    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
-  ]);
-  assert.equal(res2.model, SECONDARY_WEEKLY_MODEL);
-  assert.equal(res2.usedGrounding, false);
-  assert.ok(res2.fallbackNote?.includes(SECONDARY_WEEKLY_MODEL));
-
-  // Case 3: grounding, primary, and secondary fail -> succeeds on gemini-3.6-flash without grounding
-  const seen3: Array<{ model: string; useGrounding: boolean }> = [];
-  const res3 = await runWeeklySyncWithFallback(true, async (attempt) => {
-    seen3.push(attempt);
-    if (
-      attempt.useGrounding ||
-      attempt.model === PRIMARY_WEEKLY_MODEL ||
-      attempt.model === SECONDARY_WEEKLY_MODEL
-    ) {
-      const err = new Error('429 Too Many Requests');
-      (err as Error & { status?: number }).status = 429;
-      throw err;
-    }
-    return { output_text: '{"ok":true}' };
-  });
-
-  assert.deepEqual(seen3, [
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: true },
-    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
-    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
-    { model: FALLBACK_WEEKLY_MODEL, useGrounding: false },
-  ]);
-  assert.equal(res3.model, FALLBACK_WEEKLY_MODEL);
-  assert.equal(res3.usedGrounding, false);
-  assert.ok(res3.fallbackNote?.includes(FALLBACK_WEEKLY_MODEL));
+    assert.equal(sentPayloads.length, 2);
+    assert.deepEqual(sentPayloads[0].tools, [{ googleSearch: {} }]);
+    assert.equal('tools' in sentPayloads[1], false);
+    assert.equal(result.model, GEMINI_MODEL);
+    assert.equal(result.usedGrounding, false);
+    assert.ok(result.fallbackNote?.includes('gemini-2.5-flash'));
+  }
 });
 
 test('Weekly sync immediately throws on 401 auth errors without fallback retries', async () => {
   let callCount = 0;
+  const mockFetch: typeof fetch = async () => {
+    callCount++;
+    return new Response(
+      JSON.stringify({ error: { code: 401, message: 'API_KEY_INVALID' } }),
+      { status: 401, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
   await assert.rejects(
     () =>
-      runWeeklySyncWithFallback(true, async () => {
-        callCount++;
-        const err = new Error('API_KEY_INVALID');
-        (err as Error & { status?: number }).status = 401;
-        throw err;
-      }),
+      generateWeeklySyncWithSearchFallback(
+        'bad-key',
+        (useGoogleSearch) => ({
+          contents: [{ parts: [{ text: 'prompt' }] }],
+          ...(useGoogleSearch ? { tools: [{ googleSearch: {} }] } : {}),
+        }),
+        mockFetch
+      ),
     /API_KEY_INVALID/
   );
   assert.equal(callCount, 1);
+});
+
+test('extractTextFromGenerateContent skips thought parts and extracts grounding citations', () => {
+  const response = {
+    candidates: [
+      {
+        content: {
+          parts: [
+            { text: 'internal reasoning...', thought: true },
+            { text: '{"gameweek":14}' },
+          ],
+        },
+        groundingMetadata: {
+          groundingChunks: [
+            { web: { uri: 'https://tff.org/fikstur', title: 'TFF Fikstür' } },
+            { web: { uri: 'https://tff.org/fikstur', title: 'Duplicate' } },
+          ],
+        },
+      },
+    ],
+  };
+
+  assert.equal(extractTextFromGenerateContent(response), '{"gameweek":14}');
+  assert.deepEqual(extractGroundingSourcesFromGenerateContent(response), [
+    { title: 'TFF Fikstür', url: 'https://tff.org/fikstur' },
+  ]);
 });
