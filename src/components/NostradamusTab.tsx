@@ -102,7 +102,7 @@ export default function NostradamusTab({
                 {weeklySync.isLiveSynced
                   ? weeklySync.usedGrounding
                     ? 'Google Search Canlı'
-                    : `AI Analiz • ${weeklySync.usedModel ?? 'gemini-3.8-flash'}`
+                    : `AI Analiz • ${weeklySync.usedModel ?? 'gemini-3.5-flash-lite'}`
                   : 'Hazır Analiz Seti'}
               </span>
               <span className="num">{weeklySync.syncedAt}</span>

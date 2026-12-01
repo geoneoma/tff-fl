@@ -6,9 +6,9 @@ import {
 } from '@/lib/geminiSchemas';
 import {
   extractTextFromGenerateContent,
+  generateWithModelFallback,
   isAuthError,
   isQuota429Error,
-  postGenerateContent,
 } from '@/lib/geminiSync';
 import { RiskMode, StandingsAnalysis } from '@/types/fantasy';
 
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     const rawMime = (body.mimeType || 'image/png').toLowerCase();
     const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
 
-    const response = await postGenerateContent(apiKey, {
+    const result = await generateWithModelFallback(apiKey, {
       systemInstruction: {
         parts: [
           {
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const outputText = extractTextFromGenerateContent(response);
+    const outputText = extractTextFromGenerateContent(result.response);
     const parsedRaw = extractJsonFromText(outputText);
     const parsed = standingsZodSchema.parse(parsedRaw);
 

@@ -1,6 +1,33 @@
 import { GroundingSource } from '@/types/fantasy';
 
-export const GEMINI_MODEL = 'gemini-3.8-flash';
+export const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3.8-flash',
+] as const;
+
+export const GEMINI_MODEL: string = GEMINI_FALLBACK_MODELS[0];
+export const DEFAULT_GEMINI_TIMEOUT_MS = 15_000;
+
+let cachedWorkingModel: string | null = null;
+
+export function getCachedWorkingModel(): string | null {
+  return cachedWorkingModel;
+}
+
+export function resetCachedWorkingModel(): void {
+  cachedWorkingModel = null;
+}
+
+export function getOrderedFallbackModels(
+  models: readonly string[] = GEMINI_FALLBACK_MODELS
+): string[] {
+  if (cachedWorkingModel && models.includes(cachedWorkingModel)) {
+    return [cachedWorkingModel, ...models.filter((m) => m !== cachedWorkingModel)];
+  }
+  return [...models];
+}
 
 export type GenerateContentPart =
   | { text: string; thought?: boolean }
@@ -43,7 +70,7 @@ export class GeminiRestError extends Error {
   }
 }
 
-export function buildGenerateContentUrl(apiKey: string, model = GEMINI_MODEL): string {
+export function buildGenerateContentUrl(apiKey: string, model: string = GEMINI_MODEL): string {
   return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
     apiKey
   )}`;
@@ -67,10 +94,15 @@ export function getRestErrorStatus(error: unknown): number | undefined {
 }
 
 export function isAuthError(error: unknown): boolean {
-  const status = getRestErrorStatus(error);
-  if (status === 401 || status === 403) return true;
   const text = error instanceof Error ? error.message.toLowerCase() : String(error ?? '').toLowerCase();
-  return AUTH_ERROR_REGEX.test(text);
+  if (AUTH_ERROR_REGEX.test(text)) return true;
+
+  const status = getRestErrorStatus(error);
+  if (status === 401) return true;
+  if (status === 403) {
+    return !/quota|grounding|google_search|model|permission_denied.*model/i.test(text);
+  }
+  return false;
 }
 
 export function isQuota429Error(error: unknown): boolean {
@@ -79,39 +111,52 @@ export function isQuota429Error(error: unknown): boolean {
   return QUOTA_429_REGEX.test(text);
 }
 
-export function shouldFallbackWithoutTools(error: unknown): boolean {
-  if (isAuthError(error)) return false;
-  const status = getRestErrorStatus(error);
-  if (status === 429 || status === 400) return true;
-  return isQuota429Error(error);
-}
-
 export async function postGenerateContent(
   apiKey: string,
   payload: GenerateContentRequest,
   fetchImpl: typeof fetch = fetch,
-  model = GEMINI_MODEL
+  model: string = GEMINI_MODEL,
+  timeoutMs = DEFAULT_GEMINI_TIMEOUT_MS
 ): Promise<GenerateContentResponse> {
-  const res = await fetchImpl(buildGenerateContentUrl(apiKey, model), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const rawText = await res.text();
-  let parsed: GenerateContentResponse | undefined;
+  if (controller && timeoutMs > 0) {
+    timer = setTimeout(() => controller.abort(), timeoutMs);
+  }
+
   try {
-    parsed = rawText ? (JSON.parse(rawText) as GenerateContentResponse) : undefined;
-  } catch {
-    parsed = undefined;
-  }
+    const res = await fetchImpl(buildGenerateContentUrl(apiKey, model), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      ...(controller ? { signal: controller.signal } : {}),
+    });
 
-  if (!res.ok) {
-    const errMsg = parsed?.error?.message || rawText || `HTTP ${res.status}`;
-    throw new GeminiRestError(res.status, errMsg, rawText);
-  }
+    const rawText = await res.text();
+    let parsed: GenerateContentResponse | undefined;
+    try {
+      parsed = rawText ? (JSON.parse(rawText) as GenerateContentResponse) : undefined;
+    } catch {
+      parsed = undefined;
+    }
 
-  return parsed ?? {};
+    if (!res.ok) {
+      const errMsg = parsed?.error?.message || rawText || `HTTP ${res.status}`;
+      throw new GeminiRestError(res.status, errMsg, rawText);
+    }
+
+    return parsed ?? {};
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new GeminiRestError(408, `Request timed out after ${timeoutMs}ms`, 'TIMEOUT');
+    }
+    throw err;
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
 }
 
 export function extractTextFromGenerateContent(response: GenerateContentResponse): string {
@@ -149,6 +194,12 @@ export function extractGroundingSourcesFromGenerateContent(
   return sources.slice(0, 6);
 }
 
+export interface GeminiFallbackOptions {
+  fetchImpl?: typeof fetch;
+  models?: readonly string[];
+  timeoutMs?: number;
+}
+
 export interface WeeklySyncFallbackResult {
   response: GenerateContentResponse;
   model: string;
@@ -156,30 +207,109 @@ export interface WeeklySyncFallbackResult {
   fallbackNote?: string;
 }
 
+export async function generateWithModelFallback(
+  apiKey: string,
+  payload: GenerateContentRequest,
+  options: GeminiFallbackOptions = {}
+): Promise<WeeklySyncFallbackResult> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_GEMINI_TIMEOUT_MS;
+  const orderedModels = getOrderedFallbackModels(options.models);
+  let lastError: unknown;
+
+  for (let i = 0; i < orderedModels.length; i++) {
+    const model = orderedModels[i];
+    try {
+      const response = await postGenerateContent(apiKey, payload, fetchImpl, model, timeoutMs);
+      cachedWorkingModel = model;
+      return {
+        response,
+        model,
+        usedGrounding: false,
+        ...(i > 0
+          ? {
+              fallbackNote: `Birincil model hatası/yoğunluğu nedeniyle yedek model (${model}) ile tamamlandı.`,
+            }
+          : {}),
+      };
+    } catch (err) {
+      if (isAuthError(err)) {
+        throw err;
+      }
+      lastError = err;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Tüm Gemini fallback modelleri başarısız oldu.');
+}
+
 export async function generateWeeklySyncWithSearchFallback(
   apiKey: string,
   buildPayload: (useGoogleSearch: boolean) => GenerateContentRequest,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  options: Omit<GeminiFallbackOptions, 'fetchImpl'> = {}
 ): Promise<WeeklySyncFallbackResult> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_GEMINI_TIMEOUT_MS;
+  const orderedModels = getOrderedFallbackModels(options.models);
+  const firstModel = orderedModels[0];
+
   try {
-    const response = await postGenerateContent(apiKey, buildPayload(true), fetchImpl);
+    const response = await postGenerateContent(
+      apiKey,
+      buildPayload(true),
+      fetchImpl,
+      firstModel,
+      timeoutMs
+    );
+    cachedWorkingModel = firstModel;
     return {
       response,
-      model: GEMINI_MODEL,
+      model: firstModel,
       usedGrounding: true,
     };
   } catch (err) {
-    if (!shouldFallbackWithoutTools(err)) {
+    if (isAuthError(err)) {
       throw err;
     }
 
-    const response = await postGenerateContent(apiKey, buildPayload(false), fetchImpl);
-    return {
-      response,
-      model: GEMINI_MODEL,
-      usedGrounding: false,
-      fallbackNote:
-        'Google Search aracı kota/uyumluluk (429/400) nedeniyle devre dışı bırakılıp standart gemini-3.8-flash çağrısı ile güncellendi.',
-    };
+    const status = getRestErrorStatus(err);
+    const retrySameModelWithoutTools = status === 429 || status === 400;
+    const candidateModels =
+      retrySameModelWithoutTools || orderedModels.length <= 1
+        ? orderedModels
+        : orderedModels.slice(1);
+
+    let lastError: unknown = err;
+
+    for (const model of candidateModels) {
+      try {
+        const response = await postGenerateContent(
+          apiKey,
+          buildPayload(false),
+          fetchImpl,
+          model,
+          timeoutMs
+        );
+        cachedWorkingModel = model;
+        return {
+          response,
+          model,
+          usedGrounding: false,
+          fallbackNote:
+            model === firstModel
+              ? `Google Search aracı kota/uyumluluk (${status ?? 'hata'}) nedeniyle devre dışı bırakılıp standart ${model} çağrısı ile güncellendi.`
+              : `Birincil model/Google Search hatası nedeniyle yedek model (${model}, standart mod) ile güncellendi.`,
+        };
+      } catch (fallbackErr) {
+        if (isAuthError(fallbackErr)) {
+          throw fallbackErr;
+        }
+        lastError = fallbackErr;
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error('Tüm Gemini fallback modelleri başarısız oldu.');
   }
 }

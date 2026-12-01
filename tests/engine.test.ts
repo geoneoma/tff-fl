@@ -7,8 +7,12 @@ import {
   buildGenerateContentUrl,
   extractGroundingSourcesFromGenerateContent,
   extractTextFromGenerateContent,
+  GEMINI_FALLBACK_MODELS,
   GEMINI_MODEL,
   generateWeeklySyncWithSearchFallback,
+  generateWithModelFallback,
+  getCachedWorkingModel,
+  resetCachedWorkingModel,
 } from '../src/lib/geminiSync';
 import { optimizeSquad, STANDARD_BUDGET_LIMIT } from '../src/lib/optimizer';
 import { scorePlayer } from '../src/lib/scoring';
@@ -204,16 +208,86 @@ test('Card planner enforces zero-cash policy and assigns distinct pre-reset week
   assert.equal(/199\s*TL|Satın Al/i.test(plan.headline + ' ' + plan.rationale), false);
 });
 
-test('buildGenerateContentUrl targets v1beta gemini-3.8-flash generateContent endpoint', () => {
+test('GEMINI_FALLBACK_MODELS order and buildGenerateContentUrl target v1beta endpoint', () => {
+  assert.deepEqual(GEMINI_FALLBACK_MODELS, [
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-3.8-flash',
+  ]);
   const url = buildGenerateContentUrl('test-key+123');
   assert.equal(
     url,
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=test-key%2B123'
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=test-key%2B123'
   );
 });
 
-test('Weekly sync tries googleSearch first and falls back to tools-free request on 429 or 400', async () => {
+test('generateWithModelFallback skips 429, 503, and timeout errors, caches working model, and tries it first next time', async () => {
+  resetCachedWorkingModel();
+  const seenModels: string[] = [];
+
+  const mockFetch: typeof fetch = async (url) => {
+    const u = String(url);
+    const match = u.match(/\/models\/([^:]+):generateContent/);
+    const model = match ? match[1] : '';
+    seenModels.push(model);
+
+    if (model === 'gemini-3.5-flash-lite') {
+      return new Response(JSON.stringify({ error: { code: 429, message: 'Quota exceeded' } }), {
+        status: 429,
+      });
+    }
+    if (model === 'gemini-3.1-flash-lite') {
+      return new Response(JSON.stringify({ error: { code: 503, message: 'High demand' } }), {
+        status: 503,
+      });
+    }
+    if (model === 'gemini-flash-lite-latest') {
+      const abortErr = new Error('The operation was aborted');
+      abortErr.name = 'AbortError';
+      throw abortErr;
+    }
+
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: '{"userRank":1}' }] } }],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const first = await generateWithModelFallback(
+    'key',
+    { contents: [{ parts: [{ text: 'analyze' }] }] },
+    { fetchImpl: mockFetch, timeoutMs: 5000 }
+  );
+
+  assert.deepEqual(seenModels, [
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-3.8-flash',
+  ]);
+  assert.equal(first.model, 'gemini-3.8-flash');
+  assert.equal(getCachedWorkingModel(), 'gemini-3.8-flash');
+
+  // Second request must try cachedWorkingModel ('gemini-3.8-flash') first
+  seenModels.length = 0;
+  const second = await generateWithModelFallback(
+    'key',
+    { contents: [{ parts: [{ text: 'analyze again' }] }] },
+    { fetchImpl: mockFetch, timeoutMs: 5000 }
+  );
+
+  assert.deepEqual(seenModels, ['gemini-3.8-flash']);
+  assert.equal(second.model, 'gemini-3.8-flash');
+  assert.equal(second.fallbackNote, undefined);
+});
+
+test('Weekly sync tries googleSearch first, strips tools on 429/400, falls back across models on 429/503, and caches winner', async () => {
+  // Case 1: 429/400 strips tools and succeeds on first model
   for (const statusCode of [429, 400]) {
+    resetCachedWorkingModel();
     const sentPayloads: Array<Record<string, unknown>> = [];
     const mockFetch: typeof fetch = async (_url, init) => {
       const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
@@ -226,13 +300,7 @@ test('Weekly sync tries googleSearch first and falls back to tools-free request 
       }
       return new Response(
         JSON.stringify({
-          candidates: [
-            {
-              content: {
-                parts: [{ text: '{"ok":true}' }],
-              },
-            },
-          ],
+          candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
@@ -252,11 +320,58 @@ test('Weekly sync tries googleSearch first and falls back to tools-free request 
     assert.equal('tools' in sentPayloads[1], false);
     assert.equal(result.model, GEMINI_MODEL);
     assert.equal(result.usedGrounding, false);
-    assert.ok(result.fallbackNote?.includes('gemini-3.8-flash'));
+    assert.equal(getCachedWorkingModel(), GEMINI_MODEL);
+    assert.ok(result.fallbackNote?.includes(GEMINI_MODEL));
   }
+
+  // Case 2: 503 on first model falls back through list to gemini-flash-lite-latest and caches it
+  resetCachedWorkingModel();
+  const visited: string[] = [];
+  const mockFetch503: typeof fetch = async (url, init) => {
+    const match = String(url).match(/\/models\/([^:]+):generateContent/);
+    const model = match ? match[1] : '';
+    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    visited.push(`${model}:${'tools' in body ? 'search' : 'std'}`);
+
+    if (model === 'gemini-3.5-flash-lite') {
+      return new Response(JSON.stringify({ error: { code: 503, message: 'High demand' } }), {
+        status: 503,
+      });
+    }
+    if (model === 'gemini-3.1-flash-lite') {
+      return new Response(JSON.stringify({ error: { code: 429, message: 'Quota limit' } }), {
+        status: 429,
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const res503 = await generateWeeklySyncWithSearchFallback(
+    'key',
+    (useGoogleSearch) => ({
+      contents: [{ parts: [{ text: 'prompt' }] }],
+      ...(useGoogleSearch ? { tools: [{ googleSearch: {} }] } : {}),
+    }),
+    mockFetch503
+  );
+
+  assert.deepEqual(visited, [
+    'gemini-3.5-flash-lite:search',
+    'gemini-3.1-flash-lite:std',
+    'gemini-flash-lite-latest:std',
+  ]);
+  assert.equal(res503.model, 'gemini-flash-lite-latest');
+  assert.equal(res503.usedGrounding, false);
+  assert.equal(getCachedWorkingModel(), 'gemini-flash-lite-latest');
 });
 
 test('Weekly sync immediately throws on 401 auth errors without fallback retries', async () => {
+  resetCachedWorkingModel();
   let callCount = 0;
   const mockFetch: typeof fetch = async () => {
     callCount++;
