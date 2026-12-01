@@ -61,7 +61,7 @@ export default function SettingsModal({
               Gemini API Anahtarı (localStorage’da saklanır)
             </label>
             <p className="mt-0.5 text-[10px] text-[#9A9AA6]">
-              Puan tablosu görsel analizi (Vision) ve haftalık Süper Lig analizi için kullanılır (gemini-2.5-flash).
+              Puan tablosu görsel analizi (Vision) ve haftalık Süper Lig analizi için kullanılır (gemini-3.8-flash).
             </p>
             <div className="relative mt-2">
               <input

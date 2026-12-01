@@ -1,6 +1,6 @@
 import { GroundingSource } from '@/types/fantasy';
 
-export const GEMINI_MODEL = 'gemini-2.5-flash';
+export const GEMINI_MODEL = 'gemini-3.8-flash';
 
 export type GenerateContentPart =
   | { text: string; thought?: boolean }
@@ -179,7 +179,7 @@ export async function generateWeeklySyncWithSearchFallback(
       model: GEMINI_MODEL,
       usedGrounding: false,
       fallbackNote:
-        'Google Search aracı kota/uyumluluk (429/400) nedeniyle devre dışı bırakılıp standart gemini-2.5-flash çağrısı ile güncellendi.',
+        'Google Search aracı kota/uyumluluk (429/400) nedeniyle devre dışı bırakılıp standart gemini-3.8-flash çağrısı ile güncellendi.',
     };
   }
 }

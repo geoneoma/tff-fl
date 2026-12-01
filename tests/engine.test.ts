@@ -204,11 +204,11 @@ test('Card planner enforces zero-cash policy and assigns distinct pre-reset week
   assert.equal(/199\s*TL|Satın Al/i.test(plan.headline + ' ' + plan.rationale), false);
 });
 
-test('buildGenerateContentUrl targets v1beta gemini-2.5-flash generateContent endpoint', () => {
+test('buildGenerateContentUrl targets v1beta gemini-3.8-flash generateContent endpoint', () => {
   const url = buildGenerateContentUrl('test-key+123');
   assert.equal(
     url,
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=test-key%2B123'
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=test-key%2B123'
   );
 });
 
@@ -252,7 +252,7 @@ test('Weekly sync tries googleSearch first and falls back to tools-free request 
     assert.equal('tools' in sentPayloads[1], false);
     assert.equal(result.model, GEMINI_MODEL);
     assert.equal(result.usedGrounding, false);
-    assert.ok(result.fallbackNote?.includes('gemini-2.5-flash'));
+    assert.ok(result.fallbackNote?.includes('gemini-3.8-flash'));
   }
 });
 
