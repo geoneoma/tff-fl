@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { DEFAULT_FIXTURE_RADAR_ROWS, SUPER_LIG_PLAYERS } from '../src/data/superLigSeed';
 import { assertNoBlacklistedPlayers, isBlacklistedTeam } from '../src/lib/blacklist';
 import { buildCardPlan } from '../src/lib/cardPlanner';
+import {
+  buildWeeklySyncAttempts,
+  FALLBACK_WEEKLY_MODEL,
+  PRIMARY_WEEKLY_MODEL,
+  runWeeklySyncWithFallback,
+  SECONDARY_WEEKLY_MODEL,
+} from '../src/lib/geminiSync';
 import { optimizeSquad, STANDARD_BUDGET_LIMIT } from '../src/lib/optimizer';
 import { scorePlayer } from '../src/lib/scoring';
 import { Player } from '../src/types/fantasy';
@@ -195,4 +202,117 @@ test('Card planner enforces zero-cash policy and assigns distinct pre-reset week
   assert.ok(plan.tripleCaptainWeek < 16);
   assert.ok(plan.unlimitedBudgetWeek < 16);
   assert.equal(/199\s*TL|Satın Al/i.test(plan.headline + ' ' + plan.rationale), false);
+});
+
+test('Weekly sync default mode starts with gemini-3.5-flash-lite without grounding and falls back through gemini-3.1-flash-lite and gemini-3.6-flash on 429', async () => {
+  const attempts = buildWeeklySyncAttempts(false);
+  assert.deepEqual(attempts, [
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
+    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
+    { model: FALLBACK_WEEKLY_MODEL, useGrounding: false },
+  ]);
+
+  const seen: Array<{ model: string; useGrounding: boolean }> = [];
+  const res = await runWeeklySyncWithFallback(false, async (attempt) => {
+    seen.push(attempt);
+    if (attempt.model === PRIMARY_WEEKLY_MODEL || attempt.model === SECONDARY_WEEKLY_MODEL) {
+      const err = new Error('429 RESOURCE_EXHAUSTED quota exceeded');
+      (err as Error & { status?: number }).status = 429;
+      throw err;
+    }
+    return { output_text: '{"ok":true}' };
+  });
+
+  assert.deepEqual(seen, [
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
+    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
+    { model: FALLBACK_WEEKLY_MODEL, useGrounding: false },
+  ]);
+  assert.equal(res.model, FALLBACK_WEEKLY_MODEL);
+  assert.equal(res.usedGrounding, false);
+  assert.ok(res.fallbackNote?.includes(FALLBACK_WEEKLY_MODEL));
+});
+
+test('Weekly sync grounding mode strips google_search on 429 (limit: 0) and falls back through secondary and tertiary models if needed', async () => {
+  // Case 1: grounding fails with 429 limit: 0 -> succeeds on primary model without grounding
+  const seen1: Array<{ model: string; useGrounding: boolean }> = [];
+  const res1 = await runWeeklySyncWithFallback(true, async (attempt) => {
+    seen1.push(attempt);
+    if (attempt.useGrounding) {
+      const err = new Error('429 Quota exceeded for google_search_grounding, limit: 0');
+      (err as Error & { status?: number }).status = 429;
+      throw err;
+    }
+    return { output_text: '{"ok":true}' };
+  });
+
+  assert.deepEqual(seen1, [
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: true },
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
+  ]);
+  assert.equal(res1.model, PRIMARY_WEEKLY_MODEL);
+  assert.equal(res1.usedGrounding, false);
+  assert.ok(res1.fallbackNote?.includes('grounding'));
+
+  // Case 2: grounding and primary fail -> succeeds on gemini-3.1-flash-lite without grounding
+  const seen2: Array<{ model: string; useGrounding: boolean }> = [];
+  const res2 = await runWeeklySyncWithFallback(true, async (attempt) => {
+    seen2.push(attempt);
+    if (attempt.useGrounding || attempt.model === PRIMARY_WEEKLY_MODEL) {
+      const err = new Error('429 Too Many Requests');
+      (err as Error & { status?: number }).status = 429;
+      throw err;
+    }
+    return { output_text: '{"ok":true}' };
+  });
+
+  assert.deepEqual(seen2, [
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: true },
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
+    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
+  ]);
+  assert.equal(res2.model, SECONDARY_WEEKLY_MODEL);
+  assert.equal(res2.usedGrounding, false);
+  assert.ok(res2.fallbackNote?.includes(SECONDARY_WEEKLY_MODEL));
+
+  // Case 3: grounding, primary, and secondary fail -> succeeds on gemini-3.6-flash without grounding
+  const seen3: Array<{ model: string; useGrounding: boolean }> = [];
+  const res3 = await runWeeklySyncWithFallback(true, async (attempt) => {
+    seen3.push(attempt);
+    if (
+      attempt.useGrounding ||
+      attempt.model === PRIMARY_WEEKLY_MODEL ||
+      attempt.model === SECONDARY_WEEKLY_MODEL
+    ) {
+      const err = new Error('429 Too Many Requests');
+      (err as Error & { status?: number }).status = 429;
+      throw err;
+    }
+    return { output_text: '{"ok":true}' };
+  });
+
+  assert.deepEqual(seen3, [
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: true },
+    { model: PRIMARY_WEEKLY_MODEL, useGrounding: false },
+    { model: SECONDARY_WEEKLY_MODEL, useGrounding: false },
+    { model: FALLBACK_WEEKLY_MODEL, useGrounding: false },
+  ]);
+  assert.equal(res3.model, FALLBACK_WEEKLY_MODEL);
+  assert.equal(res3.usedGrounding, false);
+  assert.ok(res3.fallbackNote?.includes(FALLBACK_WEEKLY_MODEL));
+});
+
+test('Weekly sync immediately throws on 401 auth errors without fallback retries', async () => {
+  let callCount = 0;
+  await assert.rejects(
+    () =>
+      runWeeklySyncWithFallback(true, async () => {
+        callCount++;
+        const err = new Error('API_KEY_INVALID');
+        (err as Error & { status?: number }).status = 401;
+        throw err;
+      }),
+    /API_KEY_INVALID/
+  );
+  assert.equal(callCount, 1);
 });

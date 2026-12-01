@@ -1,5 +1,11 @@
-const CACHE_NAME = 'tff-fl-v1';
-const STATIC_ASSETS = ['/', '/manifest.json', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE_NAME = 'tff-fl-v2';
+const STATIC_ASSETS = [
+  '/',
+  '/manifest.json',
+  '/icons/icon.svg',
+  '/icons/icon-192x192.png',
+  '/icons/icon-512x512.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

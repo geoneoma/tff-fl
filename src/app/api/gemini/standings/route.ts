@@ -5,6 +5,11 @@ import {
   standingsJsonSchema,
   standingsZodSchema,
 } from '@/lib/geminiSchemas';
+import {
+  isAuthError,
+  isQuota429Error,
+  runWeeklySyncWithFallback,
+} from '@/lib/geminiSync';
 import { RiskMode, StandingsAnalysis } from '@/types/fantasy';
 
 function deriveRiskMode(gapToLeader: number, userRank: number, totalTeams: number): RiskMode {
@@ -42,30 +47,32 @@ export async function POST(req: NextRequest) {
 
     const client = new GoogleGenAI({ apiKey });
 
-    const interaction = await client.interactions.create({
-      model: 'gemini-4-hydrogen',
-      store: false,
-      system_instruction:
-        'Sen TFF Fantezi Lig puan durumu görsel analiz uzmanısın. Yüklenen özel lig tablosu ekran görüntüsünden kullanıcının sırasını (vurgulanan veya "Sen/Ben/Kullanıcı" satırı, net değilse en olası satır), toplam takım sayısını, lider puanını, kullanıcının puanını, liderle puan farkını ve bir üst sıradaki rakiple farkını yüksek doğrulukla çıkar. Sadece JSON döndür.',
-      input: [
-        {
+    const result = await runWeeklySyncWithFallback(false, (attempt) =>
+      client.interactions.create({
+        model: attempt.model,
+        store: false,
+        system_instruction:
+          'Sen TFF Fantezi Lig puan durumu görsel analiz uzmanısın. Yüklenen özel lig tablosu ekran görüntüsünden kullanıcının sırasını (vurgulanan veya "Sen/Ben/Kullanıcı" satırı, net değilse en olası satır), toplam takım sayısını, lider puanını, kullanıcının puanını, liderle puan farkını ve bir üst sıradaki rakiple farkını yüksek doğrulukla çıkar. Sadece JSON döndür.',
+        input: [
+          {
+            type: 'text',
+            text: 'Bu TFF Fantezi Lig özel lig puan tablosu ekran görüntüsünü analiz et. Liderle olan puan farkını (gapToLeader) ve bir üst sıradaki rakibi (nextRivalName, gapToNextRival) tespit edip Türkçe kısa taktik notu (tacticalNote) üret.',
+          },
+          {
+            type: 'image',
+            data: cleanBase64,
+            mime_type: mimeType,
+          },
+        ],
+        response_format: {
           type: 'text',
-          text: 'Bu TFF Fantezi Lig özel lig puan tablosu ekran görüntüsünü analiz et. Liderle olan puan farkını (gapToLeader) ve bir üst sıradaki rakibi (nextRivalName, gapToNextRival) tespit edip Türkçe kısa taktik notu (tacticalNote) üret.',
+          mime_type: 'application/json',
+          schema: standingsJsonSchema,
         },
-        {
-          type: 'image',
-          data: cleanBase64,
-          mime_type: mimeType,
-        },
-      ],
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: standingsJsonSchema,
-      },
-    });
+      })
+    );
 
-    const parsedRaw = extractJsonFromText(interaction.output_text);
+    const parsedRaw = extractJsonFromText(result.interaction.output_text);
     const parsed = standingsZodSchema.parse(parsedRaw);
 
     const gapToLeader = Math.max(
@@ -94,6 +101,20 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(analysis);
   } catch (error) {
+    if (isAuthError(error)) {
+      return NextResponse.json(
+        { error: 'Gemini API anahtarı geçersiz veya yetkisiz. Ayarlar menüsünden anahtarını kontrol et.' },
+        { status: 401 }
+      );
+    }
+
+    if (isQuota429Error(error)) {
+      return NextResponse.json(
+        { error: 'Gemini API kota sınırı (429) aşıldı. Bir dakika sonra tekrar dene.' },
+        { status: 429 }
+      );
+    }
+
     const message =
       error instanceof Error ? error.message : 'Görsel analiz sırasında beklenmeyen hata.';
     return NextResponse.json(

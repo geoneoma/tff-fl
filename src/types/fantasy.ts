@@ -163,6 +163,9 @@ export interface WeeklySyncData {
   weekLabel: string;
   syncedAt: string;
   isLiveSynced: boolean;
+  usedModel?: string;
+  usedGrounding?: boolean;
+  fallbackNote?: string;
   sources: GroundingSource[];
   matches: NostradamusMatch[];
   captainCandidates: CaptainCandidate[];
