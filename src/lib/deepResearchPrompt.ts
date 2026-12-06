@@ -9,10 +9,10 @@ ARAŞTIRMA ADIMLARI:
    - Aynı kulüpten en fazla 3 oyuncu seçilebilir. 100M bütçe dengesini gözet.
    - KESİN KURAL: Amedspor kulübünden veya oyuncularından ASLA bahsetme, hiçbir listeye dahil etme.
 
-ÇIKTI JSON FORMATI (yalnızca bu şemaya uyan geçerli JSON döndür):
+ÇIKTI JSON FORMATI (yalnızca bu şemaya uyan geçerli JSON döndür; mutlaka GÜNCEL 2026-27 kadrolarını ve aktif futbolcuları kullan, ayrılmış/emekli oyuncuları asla yazma):
 {
   "gameweek": 15,
-  "weekLabel": "15. Hafta · Deep Research Analizi",
+  "weekLabel": "Güncel Hafta · Deep Research Analizi",
   "matches": [
     {
       "id": "m1",

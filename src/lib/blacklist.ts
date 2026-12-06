@@ -1,5 +1,6 @@
 export const BLACKLISTED_TEAM_TOKENS = [
   'amedspor',
+  'amed sfk',
   'amed sk',
   'amed sportif',
   'amed sport',

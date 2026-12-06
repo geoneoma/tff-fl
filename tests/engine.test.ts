@@ -11,6 +11,13 @@ import { assertNoBlacklistedPlayers, isBlacklistedTeam } from '../src/lib/blackl
 import { buildCardPlan } from '../src/lib/cardPlanner';
 import { SAMPLE_DEEP_RESEARCH_JSON } from '../src/lib/deepResearchPrompt';
 import {
+  buildFixtureMapFromSnapshot,
+  candidateToPlayer,
+  computeBaselineFdr,
+  LiveSuperLigSnapshot,
+  normalizeTurkishTeamName,
+} from '../src/lib/espnLive';
+import {
   buildGenerateContentUrl,
   extractGroundingSourcesFromGenerateContent,
   extractTextFromGenerateContent,
@@ -133,6 +140,7 @@ test('Default seed state starts completely empty with zero static dummy players'
   assert.equal(DEFAULT_NOSTRADAMUS_MATCHES.length, 0);
   assert.equal(DEFAULT_FIXTURE_RADAR_ROWS.length, 0);
   assert.equal(isBlacklistedTeam('Amedspor'), true);
+  assert.equal(isBlacklistedTeam('Amed SFK'), true);
   assert.equal(isBlacklistedTeam('AMED SK'), true);
   assert.equal(isBlacklistedTeam('Amed Sportif Faaliyetler'), true);
   assert.equal(isBlacklistedTeam('Galatasaray'), false);
@@ -1105,7 +1113,210 @@ test('validateAndBuildWeeklyOutput rejects incomplete matches or pools that cann
   assert.throws(() => validateAndBuildWeeklyOutput(tooFewPlayers), /11 kişilik ilk 11 tamamlanamadı/);
 });
 
-test('generateCloudWeeklyJson tries googleSearch on gemini-3.8-flash first, falls back on 429/503, and aborts on 401', async () => {
+function buildMockEspnSnapshot(): LiveSuperLigSnapshot {
+  const syn = buildSyntheticTestPool();
+  const clubs = [
+    { team: 'Galatasaray', short: 'GS', rank: 1, gp: 14, w: 11, d: 2, l: 1, gf: 33, ga: 19, pts: 35 },
+    { team: 'Trabzonspor', short: 'TS', rank: 2, gp: 14, w: 10, d: 1, l: 3, gf: 31, ga: 11, pts: 31 },
+    { team: 'Beşiktaş', short: 'BJK', rank: 3, gp: 14, w: 8, d: 2, l: 4, gf: 34, ga: 17, pts: 26 },
+    { team: 'Fenerbahçe', short: 'FB', rank: 4, gp: 14, w: 7, d: 3, l: 4, gf: 36, ga: 14, pts: 24 },
+    { team: 'Başakşehir', short: 'BŞK', rank: 5, gp: 14, w: 7, d: 3, l: 4, gf: 30, ga: 22, pts: 24 },
+    { team: 'Samsunspor', short: 'SAM', rank: 6, gp: 13, w: 5, d: 3, l: 5, gf: 18, ga: 19, pts: 18 },
+    { team: 'Göztepe', short: 'GÖZ', rank: 7, gp: 13, w: 5, d: 3, l: 5, gf: 23, ga: 20, pts: 18 },
+    { team: 'Konyaspor', short: 'KON', rank: 8, gp: 14, w: 4, d: 2, l: 8, gf: 12, ga: 19, pts: 14 },
+  ];
+
+  const players = syn.map((p, i) => ({
+    id: p.id,
+    name: p.name,
+    team: p.team,
+    teamShort: p.teamShort,
+    position: p.position,
+    appearances: 12,
+    subIns: 1,
+    goals: p.position === 'FWD' ? 6 : p.position === 'MID' ? 4 : 1,
+    assists: 3,
+    shotsOnTarget: 10,
+    saves: p.position === 'GK' ? 35 : 0,
+    goalsConceded: 12,
+    yellowCards: 2,
+    redCards: 0,
+    startedLastMatch: true,
+    playedLastMatch: true,
+    price: p.price,
+    ownership: p.ownership,
+    baseGoalsPer90: p.baseGoalsPer90,
+    baseAssistsPer90: p.baseAssistsPer90,
+    baseCleanSheetRate: p.baseCleanSheetRate,
+    baseSavesPer90: p.baseSavesPer90,
+    ceilingRating: p.ceilingRating,
+    isAttackingDefender: p.isAttackingDefender,
+    isPenaltyTaker: p.isPenaltyTaker,
+    isSetPieceTaker: p.isSetPieceTaker,
+    ...(i === 0 ? {} : {}),
+  }));
+
+  // Add an injured star candidate (Victor Osimhen) who should be excluded when Gemini marks him injured
+  players.push({
+    id: 'espn-osi',
+    name: 'Victor Osimhen',
+    team: 'Galatasaray',
+    teamShort: 'GS',
+    position: 'FWD',
+    appearances: 8,
+    subIns: 1,
+    goals: 9,
+    assists: 3,
+    shotsOnTarget: 25,
+    saves: 0,
+    goalsConceded: 5,
+    yellowCards: 1,
+    redCards: 0,
+    startedLastMatch: false,
+    playedLastMatch: false,
+    price: 10.5,
+    ownership: 60,
+    baseGoalsPer90: 0.95,
+    baseAssistsPer90: 0.35,
+    baseCleanSheetRate: 0.2,
+    baseSavesPer90: 0,
+    ceilingRating: 97,
+    isAttackingDefender: false,
+    isPenaltyTaker: true,
+    isSetPieceTaker: false,
+  });
+
+  const matches = [
+    { id: 'm1', homeTeam: 'Galatasaray', awayTeam: 'Konyaspor', homeShort: 'GS', awayShort: 'KON', dateIso: '2026-12-12T16:00Z', kickoff: 'Cumartesi 19:00', fdrHome: 1 as const, fdrAway: 5 as const },
+    { id: 'm2', homeTeam: 'Fenerbahçe', awayTeam: 'Trabzonspor', homeShort: 'FB', awayShort: 'TS', dateIso: '2026-12-13T16:00Z', kickoff: 'Pazar 19:00', fdrHome: 3 as const, fdrAway: 4 as const },
+    { id: 'm3', homeTeam: 'Beşiktaş', awayTeam: 'Samsunspor', homeShort: 'BJK', awayShort: 'SAM', dateIso: '2026-12-13T13:00Z', kickoff: 'Pazar 16:00', fdrHome: 2 as const, fdrAway: 4 as const },
+    { id: 'm4', homeTeam: 'Göztepe', awayTeam: 'Başakşehir', homeShort: 'GÖZ', awayShort: 'BŞK', dateIso: '2026-12-12T13:00Z', kickoff: 'Cumartesi 16:00', fdrHome: 3 as const, fdrAway: 3 as const },
+    { id: 'm5', homeTeam: 'Gaziantep FK', awayTeam: 'Eyüpspor', homeShort: 'GFK', awayShort: 'EYP', dateIso: '2026-12-12T10:30Z', kickoff: 'Cumartesi 13:30', fdrHome: 2 as const, fdrAway: 3 as const },
+    { id: 'm6', homeTeam: 'Kocaelispor', awayTeam: 'Gençlerbirliği', homeShort: 'KOC', awayShort: 'GEN', dateIso: '2026-12-13T10:30Z', kickoff: 'Pazar 13:30', fdrHome: 2 as const, fdrAway: 4 as const },
+    { id: 'm7', homeTeam: 'Çaykur Rizespor', awayTeam: 'Alanyaspor', homeShort: 'RİZ', awayShort: 'ALA', dateIso: '2026-12-14T17:00Z', kickoff: 'Pazartesi 20:00', fdrHome: 2 as const, fdrAway: 3 as const },
+  ];
+
+  return {
+    gameweek: 15,
+    seasonLabel: '2026-27 Turkish Super Lig',
+    standings: clubs.map((c) => ({
+      team: c.team,
+      teamShort: c.short,
+      rank: c.rank,
+      gamesPlayed: c.gp,
+      wins: c.w,
+      draws: c.d,
+      losses: c.l,
+      goalsFor: c.gf,
+      goalsAgainst: c.ga,
+      points: c.pts,
+    })),
+    matches,
+    allUpcomingFixtures: matches,
+    players,
+    fetchedAt: '2026-12-06T20:00:00.000Z',
+  };
+}
+
+test('espnLive normalizes Turkish clubs, computes baseline FDR, and flags missed/suspended players', () => {
+  assert.equal(normalizeTurkishTeamName('Besiktas'), 'Beşiktaş');
+  assert.equal(normalizeTurkishTeamName('Istanbul Basaksehir'), 'Başakşehir');
+  assert.equal(normalizeTurkishTeamName('Erzurum BB'), 'Erzurumspor FK');
+
+  const snap = buildMockEspnSnapshot();
+  assert.equal(computeBaselineFdr(snap.standings[0], snap.standings[7], true), 1);
+
+  const fm = buildFixtureMapFromSnapshot(snap);
+  const missedPlayer = candidateToPlayer(
+    { ...snap.players[0], missedLastMatch: true },
+    fm
+  );
+  assert.equal(missedPlayer.status, 'doubtful');
+
+  const redCardPlayer = candidateToPlayer(
+    { ...snap.players[0], suspendedLastMatchNote: 'Kırmızı kart cezalı' },
+    fm
+  );
+  assert.equal(redCardPlayer.status, 'suspended');
+});
+
+test('validateAndBuildWeeklyOutput sanitizes tactics violating 3-player club cap', () => {
+  const syn = buildSyntheticTestPool();
+  // Create a tactic with 5 Galatasaray players -> must be rebuilt to <= 3 per club
+  const fiveGsStarters = [
+    { name: 'GS GK', team: 'Galatasaray', position: 'GK', price: 5.0, xP: 6.0 },
+    { name: 'GS DEF 1', team: 'Galatasaray', position: 'DEF', price: 5.0, xP: 6.0 },
+    { name: 'GS DEF 2', team: 'Galatasaray', position: 'DEF', price: 5.0, xP: 6.0 },
+    { name: 'GS MID 1', team: 'Galatasaray', position: 'MID', price: 6.0, xP: 7.0 },
+    { name: 'GS FWD 1', team: 'Galatasaray', position: 'FWD', price: 8.0, xP: 9.0 },
+    ...syn.filter((p) => p.team !== 'Galatasaray').slice(0, 6).map((p) => ({
+      name: p.name,
+      team: p.team,
+      position: p.position,
+      price: p.price,
+      xP: 6.5,
+    })),
+  ];
+
+  const badClubCapJson = JSON.stringify({
+    gameweek: 15,
+    matches: buildMockEspnSnapshot().matches.map((m) => ({
+      id: m.id,
+      homeTeam: m.homeTeam,
+      awayTeam: m.awayTeam,
+      predictedScore: '2 - 1',
+    })),
+    players: syn.map((p) => ({
+      name: p.name,
+      team: p.team,
+      position: p.position,
+      price: p.price,
+      ownership: p.ownership,
+      xP: 6.5,
+    })),
+    tactics: {
+      balanced: {
+        formation: '4-4-2',
+        starters: fiveGsStarters,
+      },
+    },
+  });
+
+  const payload = validateAndBuildWeeklyOutput(badClubCapJson);
+  for (const mode of ['balanced', 'aggressive', 'all_in'] as const) {
+    const clubCounts = new Map<string, number>();
+    for (const p of [...payload.tactics[mode].starters, ...payload.tactics[mode].bench]) {
+      clubCounts.set(p.team, (clubCounts.get(p.team) ?? 0) + 1);
+    }
+    for (const [, cnt] of clubCounts) {
+      assert.ok(cnt <= 3, `Expected <= 3 players per club in ${mode}, got ${cnt}`);
+    }
+  }
+});
+
+test('generateCloudWeeklyJson merges live ESPN snapshot with Gemini Search grounding, excludes injured/departed players, and aborts on 401', async () => {
+  const snapshot = buildMockEspnSnapshot();
+  const enrichmentResponse = JSON.stringify({
+    injuries: [
+      { playerName: 'Victor Osimhen', team: 'Galatasaray', status: 'injured', note: 'Diz ameliyatı' },
+    ],
+    matchPredictions: [
+      {
+        id: 'm1',
+        predictedScore: '3 - 0',
+        predictedResult: 'MS 1',
+        confidence: 88,
+        keyPick: 'GS Clean Sheet',
+        reasoning: 'İç sahada net favori.',
+        fdrHome: 1,
+        fdrAway: 5,
+      },
+    ],
+    playerTags: [
+      { name: 'Oyuncu FWD 6', team: 'Galatasaray', isPenaltyTaker: true, reason: 'Penaltıcı' },
+    ],
+  });
+
   const visited: string[] = [];
   const mockFetch: typeof fetch = async (url, init) => {
     const match = String(url).match(/\/models\/([^:]+):generateContent/);
@@ -1120,7 +1331,7 @@ test('generateCloudWeeklyJson tries googleSearch on gemini-3.8-flash first, fall
     }
     return new Response(
       JSON.stringify({
-        candidates: [{ content: { parts: [{ text: SAMPLE_DEEP_RESEARCH_JSON }] } }],
+        candidates: [{ content: { parts: [{ text: enrichmentResponse }] } }],
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
@@ -1129,6 +1340,7 @@ test('generateCloudWeeklyJson tries googleSearch on gemini-3.8-flash first, fall
   const res = await generateCloudWeeklyJson('valid-key', {
     fetchImpl: mockFetch,
     timeoutMs: 5000,
+    snapshot,
   });
 
   assert.deepEqual(visited, [
@@ -1138,6 +1350,23 @@ test('generateCloudWeeklyJson tries googleSearch on gemini-3.8-flash first, fall
   assert.equal(res.model, CLOUD_GEMINI_MODELS[1]);
   assert.equal(res.usedGrounding, true);
   assert.equal(res.payload.gameweek, 15);
+  assert.equal(res.payload.matches.length, 7);
+  assert.equal(res.payload.matches[0].predictedScore, '3 - 0');
+  assert.equal(res.payload.injuries.some((i) => i.playerName === 'Victor Osimhen'), true);
+
+  for (const mode of ['balanced', 'aggressive', 'all_in'] as const) {
+    const starters = res.payload.tactics[mode].starters;
+    assert.equal(starters.length, 11);
+    assert.equal(starters.some((p) => p.name === 'Victor Osimhen'), false);
+    assert.equal(starters.some((p) => p.name === 'Fernando Muslera'), false);
+    const clubCounts = new Map<string, number>();
+    for (const p of [...starters, ...res.payload.tactics[mode].bench]) {
+      clubCounts.set(p.team, (clubCounts.get(p.team) ?? 0) + 1);
+    }
+    for (const [, cnt] of clubCounts) {
+      assert.ok(cnt <= 3);
+    }
+  }
 
   let authCalls = 0;
   const authFailFetch: typeof fetch = async () => {
@@ -1148,7 +1377,12 @@ test('generateCloudWeeklyJson tries googleSearch on gemini-3.8-flash first, fall
   };
 
   await assert.rejects(
-    () => generateCloudWeeklyJson('bad-key', { fetchImpl: authFailFetch, timeoutMs: 5000 }),
+    () =>
+      generateCloudWeeklyJson('bad-key', {
+        fetchImpl: authFailFetch,
+        timeoutMs: 5000,
+        snapshot,
+      }),
     /API_KEY_INVALID/
   );
   assert.equal(authCalls, 1);
