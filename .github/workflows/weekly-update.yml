@@ -1,0 +1,57 @@
+name: Haftalık Süper Lig JSON Güncelleme
+
+on:
+  schedule:
+    # Her Cuma Türkiye saatiyle ~16:45-17:00 (UTC+3 -> 13:45 UTC)
+    - cron: '45 13 * * 5'
+  workflow_dispatch:
+    inputs:
+      gameweek_hint:
+        description: 'İsteğe bağlı hafta numarası (örn: 15)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-json-update
+  cancel-in-progress: false
+
+jobs:
+  update-weekly-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Bağımlılıkları yükle
+        run: npm ci
+
+      - name: Haftalık Süper Lig verisini ve 3 taktik ilk 11'i üret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GAMEWEEK_HINT: ${{ github.event.inputs.gameweek_hint }}
+        run: npm run update:weekly
+
+      - name: Motor ve doğrulama testlerini çalıştır
+        run: npm test
+
+      - name: Güncellenen JSON'u commit & push et
+        run: |
+          if git diff --quiet public/data/weekly-data.json; then
+            echo "public/data/weekly-data.json değişmedi."
+            exit 0
+          fi
+          GW=$(node -e "const d=require('./public/data/weekly-data.json'); console.log(d.gameweek || 'yeni');")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/weekly-data.json
+          git commit -m "chore(data): H${GW} haftalık fikstür ve 3 taktik ilk 11 güncellemesi"
+          git push
