@@ -114,43 +114,45 @@ export default function PitchView({
         </div>
       </div>
 
-      {/* Bench Row (4 Substitutes) */}
-      <div className="rounded-2xl border border-[#24242C] bg-[#141418] p-2.5">
-        <div className="mb-2 flex items-center justify-between px-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A9AA6]">
-            Yedek Kulübesi (4)
-          </span>
-          <span className="text-[10px] text-[#646472]">Detay için oyuncuya dokun</span>
+      {/* Bench Row (only rendered when substitutes are available) */}
+      {bench.length > 0 && (
+        <div className="rounded-2xl border border-[#24242C] bg-[#141418] p-2.5">
+          <div className="mb-2 flex items-center justify-between px-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A9AA6]">
+              Yedek Kulübesi ({bench.length})
+            </span>
+            <span className="text-[10px] text-[#646472]">Detay için oyuncuya dokun</span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {bench.map((player) => {
+              const isSelected = player.id === selectedPlayerId;
+              return (
+                <button
+                  key={player.id}
+                  type="button"
+                  onClick={() => onSelectPlayer(player)}
+                  className={`flex flex-col items-center rounded-xl border bg-[#0A0A0C] px-1.5 py-2 text-center transition active:scale-95 ${
+                    isSelected ? 'border-[#00E676]' : 'border-[#24242C] hover:border-[#3A3A46]'
+                  }`}
+                >
+                  <div className="flex items-center gap-1">
+                    <span className="text-[8px] font-bold text-[#00E676]">{player.position}</span>
+                    <span className="text-[8px] text-[#646472]">{player.teamShort}</span>
+                  </div>
+                  <span className="mt-0.5 w-full truncate text-[10px] font-semibold text-[#F4F4F6]">
+                    {shortSurname(player.name)}
+                  </span>
+                  <div className="mt-1 flex items-center gap-1 text-[9px]">
+                    <span className="num text-[#9A9AA6]">{player.price.toFixed(1)}</span>
+                    <span className="text-[#24242C]">/</span>
+                    <span className="num font-bold text-[#00E676]">{player.xP.toFixed(1)}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="grid grid-cols-4 gap-1.5">
-          {bench.map((player) => {
-            const isSelected = player.id === selectedPlayerId;
-            return (
-              <button
-                key={player.id}
-                type="button"
-                onClick={() => onSelectPlayer(player)}
-                className={`flex flex-col items-center rounded-xl border bg-[#0A0A0C] px-1.5 py-2 text-center transition active:scale-95 ${
-                  isSelected ? 'border-[#00E676]' : 'border-[#24242C] hover:border-[#3A3A46]'
-                }`}
-              >
-                <div className="flex items-center gap-1">
-                  <span className="text-[8px] font-bold text-[#00E676]">{player.position}</span>
-                  <span className="text-[8px] text-[#646472]">{player.teamShort}</span>
-                </div>
-                <span className="mt-0.5 w-full truncate text-[10px] font-semibold text-[#F4F4F6]">
-                  {shortSurname(player.name)}
-                </span>
-                <div className="mt-1 flex items-center gap-1 text-[9px]">
-                  <span className="num text-[#9A9AA6]">{player.price.toFixed(1)}</span>
-                  <span className="text-[#24242C]">/</span>
-                  <span className="num font-bold text-[#00E676]">{player.xP.toFixed(1)}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

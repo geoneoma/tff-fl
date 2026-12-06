@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tff-fl-v9';
+const CACHE_NAME = 'tff-fl-v10';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -32,6 +32,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/data/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

@@ -26,6 +26,23 @@ export function normalizeFoldedName(name: string): string {
     .trim();
 }
 
+const BIG4_CLUBS = new Set(['galatasaray', 'fenerbahce', 'besiktas', 'trabzonspor']);
+
+/**
+ * Infers realistic default ownership when omitted in imported JSON so the 3 tactics
+ * (balanced, aggressive, all_in) still differentiate meaningfully.
+ */
+export function inferDefaultOwnership(team: string, price: number, xP?: number): number {
+  const isBig4 = BIG4_CLUBS.has(normalizeFoldedName(team));
+  const highImpact = (xP !== undefined && xP >= 7.8) || price >= 7.5;
+  if (isBig4) {
+    if (highImpact) return xP !== undefined && xP >= 9.0 ? 52 : 40;
+    return price >= 5.5 ? 28 : 22;
+  }
+  if (highImpact) return 18;
+  return price >= 5.5 ? 11 : 7;
+}
+
 export interface BuildActivePlayersPoolParams {
   basePlayers: Player[];
   matches: NostradamusMatch[];
@@ -116,6 +133,7 @@ export function buildActivePlayersPool({
         ...(imported.isAttackingDefender !== undefined
           ? { isAttackingDefender: imported.isAttackingDefender }
           : {}),
+        ...(imported.reasons !== undefined ? { customReasons: imported.reasons } : {}),
       };
     }
 
@@ -168,6 +186,7 @@ export function buildActivePlayersPool({
 
     const position = ov.position ?? captain?.position ?? 'MID';
     const xP = ov.xP ?? captain?.xP;
+    const price = ov.price ?? 6.0;
     const matchFixture = matchByTeam.get(normalizeFoldedName(team));
     const injury = injuryMap.get(normalizeFoldedName(ov.name));
 
@@ -177,8 +196,8 @@ export function buildActivePlayersPool({
       team,
       teamShort: ov.teamShort || team.slice(0, 3).toUpperCase(),
       position,
-      price: ov.price ?? 6.0,
-      ownership: ov.ownership ?? captain?.ownership ?? 18,
+      price,
+      ownership: ov.ownership ?? captain?.ownership ?? inferDefaultOwnership(team, price, xP),
       baseGoalsPer90: position === 'FWD' ? 0.45 : position === 'MID' ? 0.3 : 0.08,
       baseAssistsPer90: position === 'MID' ? 0.35 : 0.15,
       baseCleanSheetRate: position === 'GK' || position === 'DEF' ? 0.38 : 0.2,
@@ -190,6 +209,7 @@ export function buildActivePlayersPool({
       statusNote: injury?.note ?? ov.statusNote,
       ceilingRating: ov.ceilingRating ?? (xP !== undefined && xP >= 8 ? 88 : 78),
       ...(xP !== undefined ? { xPOverride: xP } : {}),
+      ...(ov.reasons && ov.reasons.length > 0 ? { customReasons: ov.reasons } : {}),
       nextFixture: {
         opponent: ov.nextFixture?.opponent ?? matchFixture?.opponent ?? 'Rakip',
         opponentShort:

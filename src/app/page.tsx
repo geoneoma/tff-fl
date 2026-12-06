@@ -1,42 +1,82 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, X } from 'lucide-react';
 import BottomNav, { ActiveTab } from '@/components/BottomNav';
-import CardRadarTab from '@/components/CardRadarTab';
 import HeaderBar from '@/components/HeaderBar';
+import JsonImportModal from '@/components/JsonImportModal';
 import NostradamusTab from '@/components/NostradamusTab';
-import SettingsModal from '@/components/SettingsModal';
 import SquadTab from '@/components/SquadTab';
-import {
-  CURRENT_GAMEWEEK,
-  DEFAULT_FIXTURE_RADAR_ROWS,
-} from '@/data/superLigSeed';
-import { buildCardPlan } from '@/lib/cardPlanner';
-import { parseAndMergeImportedJson } from '@/lib/jsonImporter';
-import { optimizeSquad } from '@/lib/optimizer';
+import { CURRENT_GAMEWEEK } from '@/data/superLigSeed';
+import { SAMPLE_DEEP_RESEARCH_JSON } from '@/lib/deepResearchPrompt';
+import { parseAndMergeImportedJson, previewImportedJson } from '@/lib/jsonImporter';
+import { buildThreeTacticalSquads } from '@/lib/optimizer';
 import { buildActivePlayersPool } from '@/lib/playerPool';
 import {
+  computeJsonHash,
   DEFAULT_APP_STATE,
   loadAppState,
   PersistedAppState,
   saveAppState,
 } from '@/lib/storage';
-import {
-  RiskMode,
-  SquadResult,
-  StandingsAnalysis,
-  WeeklySyncData,
-} from '@/types/fantasy';
+import { RiskMode, TacticalSquads } from '@/types/fantasy';
 
 export default function HomePage() {
   const [state, setState] = useState<PersistedAppState>(DEFAULT_APP_STATE);
   const [hydrated, setHydrated] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('squad');
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [jsonModalOpen, setJsonModalOpen] = useState(false);
+  const [jsonModalTab, setJsonModalTab] = useState<'import' | 'prompt'>('import');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    setState(loadAppState());
+    const loaded = loadAppState();
+    setState(loaded);
     setHydrated(true);
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/data/weekly-data.json?t=${Date.now()}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const text = await res.text();
+        if (!text.trim()) return;
+        const hash = computeJsonHash(text);
+        if (hash === loaded.lastSyncedFileHash) return;
+
+        const check = previewImportedJson(text);
+        if (!check.ok) return;
+        const { summary } = check;
+        if (
+          summary.matchCount === 0 &&
+          summary.tacticCount === 0 &&
+          summary.playerCount === 0 &&
+          summary.injuryCount === 0
+        ) {
+          return;
+        }
+
+        const { nextState, updatedSections } = parseAndMergeImportedJson(text, loaded);
+        const syncedState: PersistedAppState = {
+          ...nextState,
+          lastSyncedFileHash: hash,
+        };
+        if (cancelled) return;
+        saveAppState(syncedState);
+        setState(syncedState);
+        setToastMsg(
+          `Proje JSON dosyası güncellendi: ${updatedSections.join(', ')}`
+        );
+      } catch {
+        // Ignore network/offline errors on static file probe
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -44,7 +84,12 @@ export default function HomePage() {
     saveAppState(state);
   }, [state, hydrated]);
 
-  // Build active pool solely from imported JSON / live data (no static dummy players)
+  useEffect(() => {
+    if (!toastMsg) return;
+    const timer = setTimeout(() => setToastMsg(null), 5000);
+    return () => clearTimeout(timer);
+  }, [toastMsg]);
+
   const activePlayers = useMemo(
     () =>
       buildActivePlayersPool({
@@ -62,69 +107,40 @@ export default function HomePage() {
     ]
   );
 
-  const squad: SquadResult = useMemo(() => {
-    const importedSquad = !state.unlimitedBudget ? state.importedSquads?.[state.riskMode] : undefined;
-    if (importedSquad && importedSquad.starters.length > 0) {
-      const locked = state.lockedCaptainId
-        ? importedSquad.starters.find((p) => p.id === state.lockedCaptainId)
-        : undefined;
-      if (!locked || locked.id === importedSquad.captainId) {
-        return importedSquad;
-      }
-      const captainBonusXP = Math.round(locked.xP * 100) / 100;
-      return {
-        ...importedSquad,
-        captainId: locked.id,
-        viceCaptainId:
-          importedSquad.viceCaptainId === locked.id
-            ? importedSquad.captainId
-            : importedSquad.viceCaptainId,
-        captainBonusXP,
-        totalProjectedXP: Math.round((importedSquad.starterXP + captainBonusXP) * 100) / 100,
-      };
-    }
+  const tacticalSquads: TacticalSquads = useMemo(
+    () =>
+      buildThreeTacticalSquads({
+        players: activePlayers,
+        importedSquads: state.importedSquads,
+        unlimitedBudget: state.unlimitedBudget,
+        includeDoubtful: state.includeDoubtful,
+        lockedCaptains: {
+          [state.riskMode]: state.lockedCaptainId,
+        },
+      }),
+    [
+      activePlayers,
+      state.importedSquads,
+      state.unlimitedBudget,
+      state.includeDoubtful,
+      state.riskMode,
+      state.lockedCaptainId,
+    ]
+  );
 
-    return optimizeSquad({
-      players: activePlayers,
-      riskMode: state.riskMode,
-      unlimitedBudget: state.unlimitedBudget,
-      includeDoubtful: state.includeDoubtful,
-      lockedCaptainId: state.lockedCaptainId,
-    });
-  }, [
-    activePlayers,
-    state.riskMode,
-    state.unlimitedBudget,
-    state.includeDoubtful,
-    state.lockedCaptainId,
-    state.importedSquads,
-  ]);
+  const hasData =
+    tacticalSquads.balanced.starters.length > 0 ||
+    tacticalSquads.aggressive.starters.length > 0 ||
+    tacticalSquads.all_in.starters.length > 0 ||
+    state.weeklySync.matches.length > 0;
 
-  const cardPlan = useMemo(() => {
-    const rows = state.weeklySync.fixtureRadarRows ?? DEFAULT_FIXTURE_RADAR_ROWS;
-    const basePlan = buildCardPlan(
-      rows,
-      state.cardInventory,
-      state.weeklySync.gameweek || CURRENT_GAMEWEEK
-    );
-    if (!state.importedCardPlan) return basePlan;
-    return {
-      ...basePlan,
-      ...state.importedCardPlan,
-    };
-  }, [
-    state.weeklySync.fixtureRadarRows,
-    state.weeklySync.gameweek,
-    state.cardInventory,
-    state.importedCardPlan,
-  ]);
+  const handleOpenJsonModal = (tab: 'import' | 'prompt' = 'import') => {
+    setJsonModalTab(tab);
+    setJsonModalOpen(true);
+  };
 
   const handleRiskModeChange = (riskMode: RiskMode) => {
     setState((prev) => ({ ...prev, riskMode, lockedCaptainId: null }));
-  };
-
-  const handleStandingsAnalyzed = (standingsAnalysis: StandingsAnalysis) => {
-    setState((prev) => ({ ...prev, standingsAnalysis }));
   };
 
   const handleToggleUnlimited = () => {
@@ -143,53 +159,6 @@ export default function HomePage() {
     setState((prev) => ({ ...prev, lockedCaptainId: null }));
   };
 
-  const handleToggleCardUsed = (card: 'tripleCaptain' | 'unlimitedBudget') => {
-    const gw = state.weeklySync.gameweek || CURRENT_GAMEWEEK;
-    setState((prev) => {
-      if (card === 'tripleCaptain') {
-        return {
-          ...prev,
-          cardInventory: {
-            ...prev.cardInventory,
-            tripleCaptainUsedGw: prev.cardInventory.tripleCaptainUsedGw === null ? gw : null,
-          },
-        };
-      }
-      return {
-        ...prev,
-        cardInventory: {
-          ...prev.cardInventory,
-          unlimitedBudgetUsedGw: prev.cardInventory.unlimitedBudgetUsedGw === null ? gw : null,
-        },
-      };
-    });
-  };
-
-  const handleTriggerMidSeasonReset = () => {
-    setState((prev) => ({
-      ...prev,
-      cardInventory: {
-        tripleCaptainUsedGw: null,
-        unlimitedBudgetUsedGw: null,
-        secondHalfResetDone: true,
-      },
-    }));
-  };
-
-  const handleSyncComplete = (weeklySync: WeeklySyncData) => {
-    setState((prev) => ({
-      ...prev,
-      importedSquads: undefined,
-      weeklySync: {
-        ...weeklySync,
-        fixtureRadarRows:
-          weeklySync.fixtureRadarRows ??
-          prev.weeklySync.fixtureRadarRows ??
-          DEFAULT_FIXTURE_RADAR_ROWS,
-      },
-    }));
-  };
-
   const handleImportJson = (
     rawJson: string
   ): { ok: true; updatedSections: string[] } | { ok: false; error: string } => {
@@ -197,6 +166,7 @@ export default function HomePage() {
       const { nextState, updatedSections } = parseAndMergeImportedJson(rawJson, state);
       saveAppState(nextState);
       setState(nextState);
+      setToastMsg(`JSON güncellendi: ${updatedSections.join(', ')}`);
       return { ok: true, updatedSections };
     } catch (err) {
       return {
@@ -206,8 +176,51 @@ export default function HomePage() {
     }
   };
 
-  const handleSaveApiKey = (apiKey: string) => {
-    setState((prev) => ({ ...prev, apiKey }));
+  const handleLoadSampleData = () => {
+    handleImportJson(SAMPLE_DEEP_RESEARCH_JSON);
+  };
+
+  const handleSyncFromProjectFile = async (): Promise<
+    { ok: true; message: string } | { ok: false; error: string }
+  > => {
+    try {
+      const res = await fetch(`/data/weekly-data.json?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        return { ok: false, error: 'public/data/weekly-data.json dosyası okunamadı.' };
+      }
+      const text = await res.text();
+      const check = previewImportedJson(text);
+      if (!check.ok) {
+        return { ok: false, error: check.error };
+      }
+      const { summary } = check;
+      if (
+        summary.matchCount === 0 &&
+        summary.tacticCount === 0 &&
+        summary.playerCount === 0 &&
+        summary.injuryCount === 0
+      ) {
+        return {
+          ok: false,
+          error:
+            'public/data/weekly-data.json şu an boş görünüyor. Gemini Deep Research JSON çıktısını dosyaya kaydedip tekrar dene.',
+        };
+      }
+
+      const { nextState, updatedSections } = parseAndMergeImportedJson(text, state);
+      const syncedState: PersistedAppState = {
+        ...nextState,
+        lastSyncedFileHash: computeJsonHash(text),
+      };
+      saveAppState(syncedState);
+      setState(syncedState);
+      setToastMsg(`Proje JSON dosyası yüklendi: ${updatedSections.join(', ')}`);
+      return { ok: true, message: updatedSections.join(', ') };
+    } catch {
+      return { ok: false, error: 'Proje JSON dosyasına erişilemedi.' };
+    }
   };
 
   const handleResetAllData = () => {
@@ -215,69 +228,71 @@ export default function HomePage() {
     if (typeof window !== 'undefined') {
       window.localStorage.clear();
     }
+    setToastMsg('Tüm kayıtlı veriler sıfırlandı.');
   };
 
   return (
     <div className="min-h-dvh bg-[#0A0A0C]">
       <HeaderBar
         gameweek={state.weeklySync.gameweek || CURRENT_GAMEWEEK}
+        hasData={hasData}
         riskMode={state.riskMode}
-        hasApiKey={Boolean(state.apiKey)}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenJsonModal={handleOpenJsonModal}
       />
 
       <main className="mx-auto max-w-[480px] px-3.5 pt-3.5 pb-24">
+        {toastMsg && (
+          <div className="mb-3 flex items-start justify-between gap-2 rounded-xl border border-[#00E676]/45 bg-[#00E676]/12 px-3 py-2 text-[11px] text-[#00E676]">
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{toastMsg}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastMsg(null)}
+              aria-label="Bildirimi kapat"
+              className="shrink-0 text-[#00E676]/80 hover:text-[#00E676]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         {activeTab === 'squad' && (
           <SquadTab
-            apiKey={state.apiKey}
-            squad={squad}
+            tacticalSquads={tacticalSquads}
             riskMode={state.riskMode}
             unlimitedBudget={state.unlimitedBudget}
             includeDoubtful={state.includeDoubtful}
-            standingsAnalysis={state.standingsAnalysis}
             onRiskModeChange={handleRiskModeChange}
             onToggleUnlimited={handleToggleUnlimited}
             onToggleDoubtful={handleToggleDoubtful}
-            onStandingsAnalyzed={handleStandingsAnalyzed}
             onSelectCaptain={handleSelectCaptain}
             onResetCaptain={handleResetCaptain}
             hasCustomCaptain={Boolean(state.lockedCaptainId)}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onGoToJsonImport={() => setActiveTab('nostradamus')}
+            onOpenJsonModal={handleOpenJsonModal}
+            onLoadSampleData={handleLoadSampleData}
           />
         )}
 
-        {activeTab === 'radar' && (
-          <CardRadarTab
-            currentGameweek={state.weeklySync.gameweek || CURRENT_GAMEWEEK}
-            inventory={state.cardInventory}
-            plan={cardPlan}
-            onToggleCardUsed={handleToggleCardUsed}
-            onTriggerMidSeasonReset={handleTriggerMidSeasonReset}
-          />
-        )}
-
-        {activeTab === 'nostradamus' && (
+        {activeTab === 'fixtures' && (
           <NostradamusTab
-            apiKey={state.apiKey}
-            riskMode={state.riskMode}
             weeklySync={state.weeklySync}
-            onSyncComplete={handleSyncComplete}
-            onImportJson={handleImportJson}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenJsonModal={handleOpenJsonModal}
           />
         )}
       </main>
 
       <BottomNav activeTab={activeTab} onChange={setActiveTab} />
 
-      <SettingsModal
-        key={settingsOpen ? 'open' : 'closed'}
-        isOpen={settingsOpen}
-        apiKey={state.apiKey}
-        onSaveApiKey={handleSaveApiKey}
+      <JsonImportModal
+        isOpen={jsonModalOpen}
+        initialTab={jsonModalTab}
+        currentRawJson={state.lastRawJson}
+        onClose={() => setJsonModalOpen(false)}
+        onApplyJson={handleImportJson}
+        onSyncFromProjectFile={handleSyncFromProjectFile}
         onResetAllData={handleResetAllData}
-        onClose={() => setSettingsOpen(false)}
       />
     </div>
   );

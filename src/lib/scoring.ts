@@ -93,19 +93,33 @@ export function scorePlayer(player: Player, riskMode: RiskMode): ScoredPlayer {
   // Risk-mode weighting
   let adjustedScore = xP;
   if (riskMode === 'balanced') {
-    const stabilityBoost = (player.ownership / 100) * 1.15;
-    adjustedScore = xP + stabilityBoost;
+    const stabilityBoost = (player.ownership / 100) * 1.45;
+    const csStability = player.position === 'GK' || player.position === 'DEF' ? csProb * 1.2 : 0;
+    const setPieceReliability = player.isPenaltyTaker ? 0.45 : player.isSetPieceTaker ? 0.25 : 0;
+    adjustedScore = xP + stabilityBoost + csStability + setPieceReliability;
   } else if (riskMode === 'aggressive') {
-    const ceilingBoost = ((player.ceilingRating - 65) / 35) * 1.1;
-    const diffBoost = player.ownership < 25 ? ((25 - player.ownership) / 25) * 0.85 : 0;
-    const defAggroBoost =
-      player.position === 'DEF' && player.isAttackingDefender ? 0.55 : 0;
-    adjustedScore = xP * 1.08 + ceilingBoost + diffBoost + defAggroBoost;
+    const ceilingBoost = ((player.ceilingRating - 65) / 35) * 1.35;
+    const attackingRoleBoost =
+      player.position === 'FWD'
+        ? 0.85
+        : player.position === 'MID'
+          ? 0.5
+          : player.isAttackingDefender
+            ? 0.75
+            : -0.25;
+    const easyFixtureBoost = fixture.fdr <= 2 ? 0.55 : 0;
+    const homeBoost = fixture.isHome ? 0.35 : 0;
+    const diffBoost = player.ownership < 28 ? ((28 - player.ownership) / 28) * 0.75 : 0;
+    adjustedScore =
+      xP * 1.08 + ceilingBoost + attackingRoleBoost + easyFixtureBoost + homeBoost + diffBoost;
   } else {
     // all_in: heavily reward high ceiling + low ownership differentials, penalize template chalk
-    const ceilingBoost = ((player.ceilingRating - 60) / 40) * 1.9;
-    const lowOwnershipBoost = ((100 - player.ownership) / 100) * 2.1;
-    const chalkPenalty = player.ownership >= 32 ? ((player.ownership - 30) / 70) * 1.85 : 0;
+    const ceilingBoost = ((player.ceilingRating - 60) / 40) * 2.15;
+    const lowOwnershipBoost =
+      player.ownership < 25
+        ? ((25 - player.ownership) / 25) * 2.4 + 0.9
+        : ((100 - player.ownership) / 100) * 1.4;
+    const chalkPenalty = player.ownership >= 35 ? ((player.ownership - 32) / 68) * 2.85 : 0;
     adjustedScore = xP + ceilingBoost + lowOwnershipBoost - chalkPenalty;
   }
 
@@ -159,6 +173,11 @@ export function scorePlayer(player: Player, riskMode: RiskMode): ScoredPlayer {
     reasons.push(`%${player.ownership} sahiplik oranıyla tırmanış modunda ideal differential.`);
   }
 
+  const finalReasons =
+    player.customReasons && player.customReasons.length > 0
+      ? [...player.customReasons, ...reasons].slice(0, 3)
+      : reasons.slice(0, 3);
+
   return {
     ...player,
     xP,
@@ -167,6 +186,6 @@ export function scorePlayer(player: Player, riskMode: RiskMode): ScoredPlayer {
     setPieceBonus,
     adjustedScore: round2(adjustedScore),
     riskTag,
-    reasons: reasons.slice(0, 3),
+    reasons: finalReasons,
   };
 }

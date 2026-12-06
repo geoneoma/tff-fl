@@ -36,6 +36,7 @@ export interface Player {
   statusNote?: string;
   ceilingRating: number;
   xPOverride?: number;
+  customReasons?: string[];
   nextFixture: PlayerFixture;
 }
 
@@ -62,7 +63,14 @@ export interface SquadResult {
   totalProjectedXP: number;
   unlimitedBudget: boolean;
   riskMode: RiskMode;
+  tacticName?: string;
+  tacticSubtitle?: string;
+  tacticSummary?: string;
+  warnings?: string[];
+  source?: 'imported' | 'optimized';
 }
+
+export type TacticalSquads = Record<RiskMode, SquadResult>;
 
 export interface StandingsAnalysis {
   userRank: number;
@@ -189,6 +197,7 @@ export interface ImportedPlayerOverride {
   isPenaltyTaker?: boolean;
   isSetPieceTaker?: boolean;
   isAttackingDefender?: boolean;
+  reasons?: string[];
   nextFixture?: Partial<PlayerFixture>;
 }
 

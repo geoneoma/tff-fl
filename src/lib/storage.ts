@@ -24,6 +24,8 @@ export interface PersistedAppState {
   importedPlayerOverrides?: ImportedPlayerOverride[];
   importedSquads?: Partial<Record<RiskMode, SquadResult>>;
   importedCardPlan?: ImportedCardPlanOverride | null;
+  lastSyncedFileHash?: string | null;
+  lastRawJson?: string | null;
 }
 
 export const DEFAULT_APP_STATE: PersistedAppState = {
@@ -42,7 +44,21 @@ export const DEFAULT_APP_STATE: PersistedAppState = {
   importedPlayerOverrides: [],
   importedSquads: undefined,
   importedCardPlan: null,
+  lastSyncedFileHash: null,
+  lastRawJson: null,
 };
+
+/**
+ * Computes a lightweight deterministic hash for change detection on `/data/weekly-data.json`.
+ */
+export function computeJsonHash(text: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16);
+}
 
 export function loadAppState(): PersistedAppState {
   if (typeof window === 'undefined') return DEFAULT_APP_STATE;

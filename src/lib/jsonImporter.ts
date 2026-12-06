@@ -1,7 +1,8 @@
 import { isBlacklistedTeam } from '@/lib/blacklist';
+import { SAMPLE_DEEP_RESEARCH_JSON } from '@/lib/deepResearchPrompt';
 import { extractJsonFromText } from '@/lib/geminiSchemas';
-import { MAX_PLAYERS_PER_CLUB, SQUAD_QUOTAS, STANDARD_BUDGET_LIMIT } from '@/lib/optimizer';
-import { normalizeFoldedName } from '@/lib/playerPool';
+import { MAX_PLAYERS_PER_CLUB, STANDARD_BUDGET_LIMIT, TACTIC_DEFAULTS } from '@/lib/optimizer';
+import { inferDefaultOwnership, normalizeFoldedName } from '@/lib/playerPool';
 import { scorePlayer } from '@/lib/scoring';
 import { PersistedAppState } from '@/lib/storage';
 import {
@@ -36,42 +37,7 @@ const VALID_FORMATIONS = new Set<Formation>([
   '5-4-1',
 ]);
 
-export const SAMPLE_IMPORT_JSON = `{
-  "gameweek": 15,
-  "weekLabel": "15. Hafta · Özel JSON Analizi",
-  "captainCandidates": [
-    {
-      "playerName": "Örnek Forvet",
-      "team": "Galatasaray",
-      "position": "FWD",
-      "tier": "Banko",
-      "opponent": "Sivasspor (D)",
-      "xP": 9.8,
-      "x2Points": 19.6,
-      "x3Points": 29.4,
-      "ownership": 64,
-      "rationale": "Penaltı + yüksek xG tavanı."
-    }
-  ],
-  "injuries": [
-    {
-      "playerName": "Örnek Sakat Oyuncu",
-      "team": "Fenerbahçe",
-      "status": "injured",
-      "note": "Sakat — kadro dışı"
-    }
-  ],
-  "playerUpdates": [
-    {
-      "name": "Örnek Forvet",
-      "team": "Galatasaray",
-      "pos": "FWD",
-      "cost": 11.5,
-      "xP": 9.8,
-      "nextFixture": { "opponent": "Sivasspor", "opponentShort": "SVS", "isHome": false, "fdr": 2 }
-    }
-  ]
-}`;
+export const SAMPLE_IMPORT_JSON = SAMPLE_DEEP_RESEARCH_JSON;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -121,11 +87,30 @@ function clampFdr(value: unknown, fallback: 1 | 2 | 3 | 4 | 5 = 3): 1 | 2 | 3 | 
 }
 
 function normalizePosition(value: unknown): Position | undefined {
-  const raw = asString(value).toUpperCase();
-  if (raw === 'GK' || raw === 'KL') return 'GK';
-  if (raw === 'DEF' || raw === 'DF') return 'DEF';
-  if (raw === 'MID' || raw === 'OS' || raw === 'MF') return 'MID';
-  if (raw === 'FWD' || raw === 'FV' || raw === 'FW' || raw === 'ST') return 'FWD';
+  const folded = normalizeFoldedName(asString(value)).toUpperCase();
+  if (folded === 'GK' || folded === 'KL' || folded === 'KALECI') return 'GK';
+  if (folded === 'DEF' || folded === 'DF' || folded === 'DEFANS' || folded === 'SAVUNMA') {
+    return 'DEF';
+  }
+  if (
+    folded === 'MID' ||
+    folded === 'OS' ||
+    folded === 'MF' ||
+    folded === 'ORTA SAHA' ||
+    folded === 'ORTASAHA'
+  ) {
+    return 'MID';
+  }
+  if (
+    folded === 'FWD' ||
+    folded === 'FV' ||
+    folded === 'FW' ||
+    folded === 'ST' ||
+    folded === 'FORVET' ||
+    folded === 'SANTRAFOR'
+  ) {
+    return 'FWD';
+  }
   return undefined;
 }
 
@@ -284,6 +269,45 @@ function normalizeInjuries(raw: unknown): InjuryReport[] | undefined {
   return out;
 }
 
+function parseScoreTuple(score: string): [number, number] | null {
+  const m = score.match(/(\d+)\s*[-:]\s*(\d+)/);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2])];
+}
+
+function parseConfidence(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const scaled = value > 0 && value <= 1 ? value * 100 : value;
+    return Math.round(clamp(scaled, 30, 99));
+  }
+  if (typeof value === 'string') {
+    const cleaned = value.replace('%', '').trim().replace(',', '.');
+    const num = Number(cleaned);
+    if (Number.isFinite(num)) {
+      const scaled = num > 0 && num <= 1 ? num * 100 : num;
+      return Math.round(clamp(scaled, 30, 99));
+    }
+  }
+  return 65;
+}
+
+function inferFdrFromPrediction(
+  result: NostradamusMatch['predictedResult'],
+  scoreTuple: [number, number] | null,
+  confidence: number
+): { home: 1 | 2 | 3 | 4 | 5; away: 1 | 2 | 3 | 4 | 5 } {
+  const diff = scoreTuple ? Math.abs(scoreTuple[0] - scoreTuple[1]) : 1;
+  if (result === 'MS 1') {
+    const strong = confidence >= 75 || diff >= 2;
+    return { home: strong ? 1 : 2, away: strong ? 5 : 4 };
+  }
+  if (result === 'MS 2') {
+    const strong = confidence >= 75 || diff >= 2;
+    return { home: strong ? 5 : 4, away: strong ? 1 : 2 };
+  }
+  return { home: 3, away: 3 };
+}
+
 function normalizeMatches(raw: unknown): NostradamusMatch[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const out: NostradamusMatch[] = [];
@@ -291,41 +315,66 @@ function normalizeMatches(raw: unknown): NostradamusMatch[] | undefined {
   for (let i = 0; i < raw.length; i++) {
     const item = raw[i];
     if (!isPlainObject(item)) continue;
-    const homeTeam = asString(pickProp(item, ['homeTeam', 'home', 'evSahibi']));
-    const awayTeam = asString(pickProp(item, ['awayTeam', 'away', 'deplasman']));
+    const homeTeam = asString(pickProp(item, ['homeTeam', 'home', 'evSahibi', 'ev']));
+    const awayTeam = asString(pickProp(item, ['awayTeam', 'away', 'deplasman', 'dep']));
     if (!homeTeam || !awayTeam || isBlacklistedTeam(homeTeam) || isBlacklistedTeam(awayTeam)) {
       continue;
     }
 
-    const rawResult = asString(pickProp(item, ['predictedResult', 'result', 'tahmin'])).toUpperCase();
-    const predictedResult: NostradamusMatch['predictedResult'] =
-      rawResult === 'MS 1' || rawResult === 'MS X' || rawResult === 'MS 2'
-        ? rawResult
-        : rawResult === '1'
+    const predictedScore = asString(
+      pickProp(item, ['predictedScore', 'score', 'skor', 'tahminiSkor']),
+      '1 - 0'
+    );
+    const scoreTuple = parseScoreTuple(predictedScore);
+
+    const rawResult = asString(
+      pickProp(item, ['predictedResult', 'result', 'tahmin', 'sonuc'])
+    ).toUpperCase();
+    let predictedResult: NostradamusMatch['predictedResult'];
+    if (rawResult === 'MS 1' || rawResult === '1' || rawResult === 'MS1') {
+      predictedResult = 'MS 1';
+    } else if (
+      rawResult === 'MS X' ||
+      rawResult === 'X' ||
+      rawResult === '0' ||
+      rawResult === 'MSX' ||
+      rawResult === 'BERABERLIK'
+    ) {
+      predictedResult = 'MS X';
+    } else if (rawResult === 'MS 2' || rawResult === '2' || rawResult === 'MS2') {
+      predictedResult = 'MS 2';
+    } else if (scoreTuple) {
+      predictedResult =
+        scoreTuple[0] > scoreTuple[1]
           ? 'MS 1'
-          : rawResult === 'X' || rawResult === '0'
-            ? 'MS X'
-            : rawResult === '2'
-              ? 'MS 2'
-              : 'MS 1';
+          : scoreTuple[0] < scoreTuple[1]
+            ? 'MS 2'
+            : 'MS X';
+    } else {
+      predictedResult = 'MS 1';
+    }
+
+    const confidence = parseConfidence(pickProp(item, ['confidence', 'guven', 'guvenOrani']));
+    const inferredFdr = inferFdrFromPrediction(predictedResult, scoreTuple, confidence);
 
     out.push({
       id: asString(item.id, `json-m-${i + 1}`),
       homeTeam,
       awayTeam,
-      kickoff: asString(pickProp(item, ['kickoff', 'time', 'tarih']), 'Hafta Sonu'),
-      predictedScore: asString(pickProp(item, ['predictedScore', 'score', 'skor']), '1 - 0'),
+      kickoff: asString(pickProp(item, ['kickoff', 'time', 'tarih', 'saat']), 'Hafta Sonu'),
+      predictedScore,
       predictedResult,
-      confidence: Math.round(
-        clamp(asNumber(pickProp(item, ['confidence', 'guven'])) ?? 65, 30, 99)
+      confidence,
+      keyPick: asString(
+        pickProp(item, ['keyPick', 'pick', 'oneri', 'fantasyPick']),
+        predictedResult
       ),
-      keyPick: asString(pickProp(item, ['keyPick', 'pick', 'oneri']), predictedResult),
       reasoning: asString(
-        pickProp(item, ['reasoning', 'rationale', 'gerekce']),
+        pickProp(item, ['reasoning', 'rationale', 'gerekce', 'analiz', 'yorum']),
         'JSON içe aktarma tahmini.'
       ),
-      fdrHome: clampFdr(pickProp(item, ['fdrHome', 'homeFdr']), 3),
-      fdrAway: clampFdr(pickProp(item, ['fdrAway', 'awayFdr']), 3),
+      fdrHome: clampFdr(pickProp(item, ['fdrHome', 'homeFdr']), inferredFdr.home),
+      fdrAway: clampFdr(pickProp(item, ['fdrAway', 'awayFdr']), inferredFdr.away),
     });
   }
 
@@ -400,6 +449,11 @@ function normalizePlayerOverrides(raw: unknown): ImportedPlayerOverride[] | unde
     const ownership = asNumber(pickProp(item, ['ownership', 'sahiplik']));
     const xP = asNumber(pickProp(item, ['xP', 'xp', 'expectedPoints', 'projectedPoints']));
 
+    const rawReasons = pickProp(item, ['reasons', 'gerekceler', 'nedenler']);
+    const reasons = Array.isArray(rawReasons)
+      ? rawReasons.filter((r): r is string => typeof r === 'string' && r.trim().length > 0).slice(0, 3)
+      : undefined;
+
     out.push({
       ...(id ? { id } : {}),
       name: name || id,
@@ -423,6 +477,7 @@ function normalizePlayerOverrides(raw: unknown): ImportedPlayerOverride[] | unde
       ...(typeof item.isAttackingDefender === 'boolean'
         ? { isAttackingDefender: item.isAttackingDefender }
         : {}),
+      ...(reasons && reasons.length > 0 ? { reasons } : {}),
       ...(nextFixture ? { nextFixture } : {}),
     });
   }
@@ -430,10 +485,35 @@ function normalizePlayerOverrides(raw: unknown): ImportedPlayerOverride[] | unde
   return out;
 }
 
+type MatchLookupMap = Map<
+  string,
+  { opponent: string; opponentShort: string; isHome: boolean; fdr: 1 | 2 | 3 | 4 | 5 }
+>;
+
+function buildMatchLookupMap(matches: NostradamusMatch[]): MatchLookupMap {
+  const map: MatchLookupMap = new Map();
+  for (const m of matches) {
+    map.set(normalizeFoldedName(m.homeTeam), {
+      opponent: m.awayTeam,
+      opponentShort: m.awayTeam.slice(0, 3).toUpperCase(),
+      isHome: true,
+      fdr: m.fdrHome,
+    });
+    map.set(normalizeFoldedName(m.awayTeam), {
+      opponent: m.homeTeam,
+      opponentShort: m.homeTeam.slice(0, 3).toUpperCase(),
+      isHome: false,
+      fdr: m.fdrAway,
+    });
+  }
+  return map;
+}
+
 function hydrateImportedPlayer(
   raw: unknown,
   riskMode: RiskMode,
-  fallbackIndex: number
+  fallbackIndex: number,
+  matchLookup?: MatchLookupMap
 ): ScoredPlayer | null {
   if (!isPlainObject(raw)) return null;
   const id = asString(raw.id);
@@ -443,8 +523,16 @@ function hydrateImportedPlayer(
 
   const xPOverride = asNumber(pickProp(raw, ['xP', 'xp', 'expectedPoints', 'projectedPoints']));
   const parsedNext = extractNextFixtureOverride(raw);
+  const matchFixture = matchLookup?.get(normalizeFoldedName(team));
   const pos = normalizePosition(pickProp(raw, ['position', 'pos', 'mevki', 'role'])) ?? 'MID';
   const price = round1(asNumber(pickProp(raw, ['price', 'cost', 'fiyat', 'value'])) ?? 5.5);
+  const explicitOwnership = asNumber(pickProp(raw, ['ownership', 'sahiplik']));
+  const ownership = round1(
+    clamp(explicitOwnership ?? inferDefaultOwnership(team, price, xPOverride), 0, 100)
+  );
+  const customReasons = Array.isArray(raw.reasons)
+    ? raw.reasons.filter((r): r is string => typeof r === 'string' && r.trim().length > 0).slice(0, 3)
+    : undefined;
 
   const basePlayer: Player = {
     id: id || `json-p-${fallbackIndex}`,
@@ -453,7 +541,7 @@ function hydrateImportedPlayer(
     teamShort: asString(pickProp(raw, ['teamShort', 'short']), team.slice(0, 3).toUpperCase()),
     position: pos,
     price,
-    ownership: round1(clamp(asNumber(pickProp(raw, ['ownership', 'sahiplik'])) ?? 15, 0, 100)),
+    ownership,
     baseGoalsPer90: pos === 'FWD' ? 0.45 : pos === 'MID' ? 0.3 : 0.08,
     baseAssistsPer90: pos === 'MID' ? 0.35 : 0.15,
     baseCleanSheetRate: pos === 'GK' || pos === 'DEF' ? 0.38 : 0.2,
@@ -464,27 +552,24 @@ function hydrateImportedPlayer(
       typeof raw.isAttackingDefender === 'boolean' ? raw.isAttackingDefender : pos === 'DEF',
     status: normalizeStatus(pickProp(raw, ['status', 'durum']), 'available'),
     statusNote: asString(pickProp(raw, ['statusNote', 'note'])) || undefined,
-    ceilingRating: asNumber(raw.ceilingRating) ?? 78,
+    ceilingRating: asNumber(raw.ceilingRating) ?? (xPOverride !== undefined && xPOverride >= 8 ? 88 : 78),
     ...(xPOverride !== undefined ? { xPOverride } : {}),
+    ...(customReasons && customReasons.length > 0 ? { customReasons } : {}),
     nextFixture: {
-      opponent: parsedNext?.opponent ?? 'Rakip',
-      opponentShort: parsedNext?.opponentShort ?? 'RKP',
-      isHome: parsedNext?.isHome ?? true,
-      fdr: clampFdr(parsedNext?.fdr, 3),
+      opponent: parsedNext?.opponent ?? matchFixture?.opponent ?? 'Rakip',
+      opponentShort:
+        parsedNext?.opponentShort ??
+        (parsedNext?.opponent
+          ? parsedNext.opponent.slice(0, 3).toUpperCase()
+          : matchFixture?.opponentShort ?? 'RKP'),
+      isHome: parsedNext?.isHome ?? matchFixture?.isHome ?? true,
+      fdr: clampFdr(parsedNext?.fdr ?? matchFixture?.fdr, 3),
       opponentConcededLast5: parsedNext?.opponentConcededLast5 ?? 6,
       opponentCardsLast5: parsedNext?.opponentCardsLast5 ?? 10,
     },
   };
 
-  const scored = scorePlayer(basePlayer, riskMode);
-  const customReasons = Array.isArray(raw.reasons)
-    ? raw.reasons.filter((r): r is string => typeof r === 'string' && r.trim().length > 0).slice(0, 3)
-    : undefined;
-
-  return {
-    ...scored,
-    ...(customReasons && customReasons.length > 0 ? { reasons: customReasons } : {}),
-  };
+  return scorePlayer(basePlayer, riskMode);
 }
 
 function inferFormation(starters: ScoredPlayer[], rawFormation: unknown): Formation {
@@ -497,58 +582,62 @@ function inferFormation(starters: ScoredPlayer[], rawFormation: unknown): Format
   return VALID_FORMATIONS.has(inferred) ? inferred : '4-4-2';
 }
 
-function isValidFullSquadResult(squad: SquadResult): boolean {
-  if (squad.starters.length !== 11 || squad.bench.length !== 4) return false;
-  const all15 = [...squad.starters, ...squad.bench];
-  const posCounts: Record<Position, number> = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+function collectSquadWarnings(squad: SquadResult): string[] {
+  const warnings: string[] = [];
+  const allPlayers = [...squad.starters, ...squad.bench];
   const clubCounts = new Map<string, number>();
 
-  for (const p of all15) {
-    if (isBlacklistedTeam(p.team)) return false;
-    posCounts[p.position]++;
+  for (const p of allPlayers) {
     const clubKey = normalizeFoldedName(p.team);
-    const nextClubCount = (clubCounts.get(clubKey) ?? 0) + 1;
-    if (nextClubCount > MAX_PLAYERS_PER_CLUB) return false;
-    clubCounts.set(clubKey, nextClubCount);
+    clubCounts.set(clubKey, (clubCounts.get(clubKey) ?? 0) + 1);
   }
 
-  for (const pos of ['GK', 'DEF', 'MID', 'FWD'] as Position[]) {
-    if (posCounts[pos] !== SQUAD_QUOTAS[pos]) return false;
+  for (const [club, count] of clubCounts) {
+    if (count > MAX_PLAYERS_PER_CLUB) {
+      warnings.push(`${club.toUpperCase()} kulübünden ${count} oyuncu var (standart sınır 3).`);
+    }
   }
 
   if (!squad.unlimitedBudget && squad.totalCost > STANDARD_BUDGET_LIMIT) {
-    return false;
+    warnings.push(
+      `Toplam maliyet (${squad.totalCost.toFixed(1)}M) 100.0M bütçe sınırını aşıyor.`
+    );
   }
 
-  return true;
+  return warnings;
 }
 
-function normalizeImportedSquad(raw: unknown, riskMode: RiskMode): SquadResult | undefined {
+function normalizeImportedSquad(
+  raw: unknown,
+  riskMode: RiskMode,
+  matchLookup?: MatchLookupMap
+): SquadResult | undefined {
   if (!isPlainObject(raw)) return undefined;
-  const rawStarters = pickProp(raw, ['starters', 'ilk11', 'startingXI']);
+  const rawStarters = pickProp(raw, ['starters', 'ilk11', 'startingXI', 'players', 'lineup']);
   if (!Array.isArray(rawStarters) || rawStarters.length === 0) return undefined;
 
   const starters = rawStarters
-    .map((p, idx) => hydrateImportedPlayer(p, riskMode, idx))
+    .map((p, idx) => hydrateImportedPlayer(p, riskMode, idx, matchLookup))
     .filter((p): p is ScoredPlayer => p !== null);
-  if (starters.length === 0) return undefined;
+  if (starters.length !== 11) return undefined;
 
-  const rawBench = pickProp(raw, ['bench', 'yedekler']);
+  const rawBench = pickProp(raw, ['bench', 'yedekler', 'substitutes']);
   const bench = Array.isArray(rawBench)
     ? rawBench
-        .map((p, idx) => hydrateImportedPlayer(p, riskMode, 100 + idx))
+        .map((p, idx) => hydrateImportedPlayer(p, riskMode, 100 + idx, matchLookup))
         .filter((p): p is ScoredPlayer => p !== null)
+        .slice(0, 4)
     : [];
 
   const sortedByXp = [...starters].sort((a, b) => b.xP - a.xP);
-  const rawCapId = asString(pickProp(raw, ['captainId', 'captain']));
+  const rawCapId = asString(pickProp(raw, ['captainId', 'captain', 'kaptan']));
   const captain =
     starters.find(
       (p) =>
         p.id === rawCapId || normalizeFoldedName(p.name) === normalizeFoldedName(rawCapId)
     ) ?? sortedByXp[0];
 
-  const rawViceId = asString(pickProp(raw, ['viceCaptainId', 'viceCaptain']));
+  const rawViceId = asString(pickProp(raw, ['viceCaptainId', 'viceCaptain', 'ikinciKaptan']));
   const vice =
     starters.find(
       (p) =>
@@ -563,11 +652,12 @@ function normalizeImportedSquad(raw: unknown, riskMode: RiskMode): SquadResult |
   const totalProjectedXP = round2(starterXP + captainBonusXP);
   const totalCost = round1([...starters, ...bench].reduce((sum, p) => sum + p.price, 0));
   const unlimitedBudget = Boolean(raw.unlimitedBudget);
+  const defaults = TACTIC_DEFAULTS[riskMode];
 
   const built: SquadResult = {
     starters,
     bench,
-    formation: inferFormation(starters, raw.formation),
+    formation: inferFormation(starters, pickProp(raw, ['formation', 'dizilis', 'formasyon'])),
     captainId: captain.id,
     viceCaptainId: vice.id,
     totalCost,
@@ -577,19 +667,43 @@ function normalizeImportedSquad(raw: unknown, riskMode: RiskMode): SquadResult |
     totalProjectedXP,
     unlimitedBudget,
     riskMode,
+    tacticName: asString(pickProp(raw, ['name', 'title', 'tacticName', 'taktikAdi']), defaults.name),
+    tacticSubtitle: asString(pickProp(raw, ['subtitle', 'etiket', 'tag']), defaults.subtitle),
+    tacticSummary: asString(
+      pickProp(raw, ['summary', 'description', 'aciklama', 'taktikNotu']),
+      defaults.defaultSummary
+    ),
+    source: 'imported',
   };
 
-  return isValidFullSquadResult(built) ? built : undefined;
+  const warnings = collectSquadWarnings(built);
+  if (warnings.length > 0) {
+    built.warnings = warnings;
+  }
+
+  return built;
 }
 
 function extractOverridesFromSquads(raw: unknown): ImportedPlayerOverride[] {
-  if (!isPlainObject(raw)) return [];
   const collected: unknown[] = [];
+
+  if (Array.isArray(raw)) {
+    for (const val of raw) {
+      if (!isPlainObject(val)) continue;
+      const starters = pickProp(val, ['starters', 'ilk11', 'startingXI', 'players', 'lineup']);
+      const bench = pickProp(val, ['bench', 'yedekler', 'substitutes']);
+      if (Array.isArray(starters)) collected.push(...starters);
+      if (Array.isArray(bench)) collected.push(...bench);
+    }
+    return normalizePlayerOverrides(collected) ?? [];
+  }
+
+  if (!isPlainObject(raw)) return [];
 
   for (const val of Object.values(raw)) {
     if (!isPlainObject(val)) continue;
-    const starters = pickProp(val, ['starters', 'ilk11', 'startingXI']);
-    const bench = pickProp(val, ['bench', 'yedekler']);
+    const starters = pickProp(val, ['starters', 'ilk11', 'startingXI', 'players', 'lineup']);
+    const bench = pickProp(val, ['bench', 'yedekler', 'substitutes']);
     if (Array.isArray(starters)) collected.push(...starters);
     if (Array.isArray(bench)) collected.push(...bench);
   }
@@ -597,19 +711,72 @@ function extractOverridesFromSquads(raw: unknown): ImportedPlayerOverride[] {
   return normalizePlayerOverrides(collected) ?? [];
 }
 
-function normalizeSquadsMap(raw: unknown): Partial<Record<RiskMode, SquadResult>> | undefined {
-  if (!isPlainObject(raw)) return undefined;
+function normalizeRiskMode(value: unknown): RiskMode | undefined {
+  const raw = normalizeFoldedName(asString(value));
+  if (raw === 'balanced' || raw === 'dengeli' || raw === 'banko') return 'balanced';
+  if (
+    raw === 'aggressive' ||
+    raw === 'agresif' ||
+    raw === 'hucum' ||
+    raw === 'ofansif' ||
+    raw === 'agresiftirmanis'
+  ) {
+    return 'aggressive';
+  }
+  if (
+    raw === 'all_in' ||
+    raw === 'all-in' ||
+    raw === 'allin' ||
+    raw === 'surpriz' ||
+    raw === 'differential' ||
+    raw === 'kumar'
+  ) {
+    return 'all_in';
+  }
+  return undefined;
+}
+
+function normalizeSquadsMap(
+  raw: unknown,
+  matchLookup?: MatchLookupMap
+): Partial<Record<RiskMode, SquadResult>> | undefined {
   const result: Partial<Record<RiskMode, SquadResult>> = {};
 
+  if (Array.isArray(raw)) {
+    const defaultOrder: RiskMode[] = ['balanced', 'aggressive', 'all_in'];
+    for (let i = 0; i < raw.length && i < 3; i++) {
+      const item = raw[i];
+      if (!isPlainObject(item)) continue;
+      const explicitMode = normalizeRiskMode(
+        pickProp(item, ['id', 'mode', 'key', 'type', 'riskMode', 'tactic'])
+      );
+      const mode = explicitMode ?? defaultOrder[i];
+      if (result[mode]) continue;
+      const normalized = normalizeImportedSquad(item, mode, matchLookup);
+      if (normalized) {
+        result[mode] = normalized;
+      }
+    }
+    return Object.keys(result).length > 0 ? result : undefined;
+  }
+
+  if (!isPlainObject(raw)) return undefined;
+
   const modeMapping: Array<{ mode: RiskMode; keys: string[] }> = [
-    { mode: 'balanced', keys: ['balanced', 'dengeli'] },
-    { mode: 'aggressive', keys: ['aggressive', 'agresif', 'agresifTirmanis'] },
-    { mode: 'all_in', keys: ['all_in', 'allIn', 'all-in', 'kumar'] },
+    { mode: 'balanced', keys: ['balanced', 'dengeli', 'banko'] },
+    {
+      mode: 'aggressive',
+      keys: ['aggressive', 'agresif', 'agresifTirmanis', 'hucum', 'ofansif'],
+    },
+    {
+      mode: 'all_in',
+      keys: ['all_in', 'allIn', 'all-in', 'surpriz', 'differential', 'kumar'],
+    },
   ];
 
   for (const entry of modeMapping) {
     const candidate = pickProp(raw, entry.keys);
-    const normalized = normalizeImportedSquad(candidate, entry.mode);
+    const normalized = normalizeImportedSquad(candidate, entry.mode, matchLookup);
     if (normalized) {
       result[entry.mode] = normalized;
     }
@@ -644,12 +811,163 @@ function normalizeCardPlanOverride(raw: unknown): ImportedCardPlanOverride | und
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-function normalizeRiskMode(value: unknown): RiskMode | undefined {
-  const raw = normalizeFoldedName(asString(value));
-  if (raw === 'balanced' || raw === 'dengeli') return 'balanced';
-  if (raw === 'aggressive' || raw === 'agresif') return 'aggressive';
-  if (raw === 'all_in' || raw === 'all-in' || raw === 'allin') return 'all_in';
-  return undefined;
+function deriveCaptainsFromSquads(
+  squadsMap: Partial<Record<RiskMode, SquadResult>> | undefined,
+  playerOverrides: ImportedPlayerOverride[]
+): CaptainCandidate[] {
+  const out: CaptainCandidate[] = [];
+  const seen = new Set<string>();
+
+  const modeMeta: Array<{ mode: RiskMode; tier: CaptainCandidate['tier'] }> = [
+    { mode: 'balanced', tier: 'Banko' },
+    { mode: 'aggressive', tier: 'Dengeli' },
+    { mode: 'all_in', tier: 'Sürpriz' },
+  ];
+
+  if (squadsMap) {
+    for (const { mode, tier } of modeMeta) {
+      const sq = squadsMap[mode];
+      if (!sq) continue;
+      const cap = sq.starters.find((p) => p.id === sq.captainId) ?? sq.starters[0];
+      if (!cap) continue;
+      const key = normalizeFoldedName(cap.name);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        playerName: cap.name,
+        team: cap.team,
+        position: cap.position,
+        tier,
+        opponent: `${cap.nextFixture.opponent} (${cap.nextFixture.isHome ? 'E' : 'D'})`,
+        xP: round1(cap.xP),
+        x2Points: round1(cap.xP * 2),
+        x3Points: round1(cap.xP * 3),
+        ownership: cap.ownership,
+        rationale:
+          cap.reasons[0] ?? `${sq.tacticName ?? tier} taktiğinin öne çıkan kaptan tercihi.`,
+      });
+    }
+  }
+
+  if (out.length < 3 && playerOverrides.length > 0) {
+    const sorted = [...playerOverrides]
+      .filter((p) => p.xP !== undefined)
+      .sort((a, b) => (b.xP ?? 0) - (a.xP ?? 0));
+    const tiers: CaptainCandidate['tier'][] = ['Banko', 'Dengeli', 'Sürpriz'];
+    for (const ov of sorted) {
+      if (out.length >= 3) break;
+      const key = normalizeFoldedName(ov.name);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const xP = round1(ov.xP ?? 6.5);
+      const opp = ov.nextFixture?.opponent ?? 'Rakip';
+      const venue = ov.nextFixture?.isHome === false ? 'D' : 'E';
+      out.push({
+        playerName: ov.name,
+        team: ov.team ?? 'Süper Lig',
+        position: ov.position ?? 'FWD',
+        tier: tiers[out.length] ?? 'Dengeli',
+        opponent: `${opp} (${venue})`,
+        xP,
+        x2Points: round1(xP * 2),
+        x3Points: round1(xP * 3),
+        ownership: ov.ownership ?? 30,
+        rationale: ov.reasons?.[0] ?? 'Yüksek xP beklentisiyle öne çıkan kaptan adayı.',
+      });
+    }
+  }
+
+  return out;
+}
+
+export interface JsonPreviewSummary {
+  gameweek?: number;
+  matchCount: number;
+  tacticCount: number;
+  playerCount: number;
+  injuryCount: number;
+}
+
+export function previewImportedJson(
+  rawText: string
+): { ok: true; summary: JsonPreviewSummary } | { ok: false; error: string } {
+  try {
+    const parsed = extractJsonFromText(rawText);
+    if (!isPlainObject(parsed)) {
+      return { ok: false, error: 'Geçerli bir JSON nesnesi ({ ... }) bulunamadı.' };
+    }
+
+    const rawGw = asNumber(pickProp(parsed, ['gameweek', 'week', 'hafta']));
+    const gameweek =
+      rawGw !== undefined && rawGw >= 1 && rawGw <= 38 ? Math.round(rawGw) : undefined;
+
+    const matches =
+      normalizeMatches(
+        pickProp(parsed, [
+          'matches',
+          'fixtures',
+          'fixturePredictions',
+          'haftalikFikstur',
+          'fikstur',
+          'nostradamusMatches',
+          'maclar',
+          'tahminler',
+        ])
+      ) ?? [];
+    const matchLookup = buildMatchLookupMap(matches);
+
+    const injuries =
+      normalizeInjuries(
+        pickProp(parsed, ['injuries', 'injuryRadar', 'sakatCezali', 'sakatlar'])
+      ) ?? [];
+
+    const playerUpdates =
+      normalizePlayerOverrides(
+        pickProp(parsed, ['playerUpdates', 'playerOverrides', 'players', 'oyuncular'])
+      ) ?? [];
+
+    const rawSquadsInput = pickProp(parsed, [
+      'tactics',
+      'squads',
+      'taktikler',
+      'kadrolar',
+      'ilk11ler',
+      'haftaninKadrosu',
+      'lineups',
+    ]);
+    const squadsMap = normalizeSquadsMap(rawSquadsInput, matchLookup);
+    const tacticCount = squadsMap ? Object.keys(squadsMap).length : 0;
+
+    if (
+      gameweek === undefined &&
+      matches.length === 0 &&
+      tacticCount === 0 &&
+      playerUpdates.length === 0 &&
+      injuries.length === 0
+    ) {
+      return {
+        ok: false,
+        error:
+          'JSON içinde tanınan bir alan yok (matches, players, tactics/squads, injuries bekleniyor).',
+      };
+    }
+
+    return {
+      ok: true,
+      summary: {
+        ...(gameweek !== undefined ? { gameweek } : {}),
+        matchCount: matches.length,
+        tacticCount,
+        playerCount: playerUpdates.length,
+        injuryCount: injuries.length,
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'JSON ayrıştırılamadı.',
+    };
+  }
 }
 
 function mergePlayerOverrides(
@@ -730,12 +1048,22 @@ export function parseAndMergeImportedJson(
   }
 
   const matches = normalizeMatches(
-    pickProp(parsed, ['matches', 'nostradamusMatches', 'fixtures', 'maclar'])
+    pickProp(parsed, [
+      'matches',
+      'fixtures',
+      'fixturePredictions',
+      'haftalikFikstur',
+      'fikstur',
+      'nostradamusMatches',
+      'maclar',
+      'tahminler',
+    ])
   );
   nextWeeklySync.matches = matches ?? [];
   if (matches && matches.length > 0) {
-    updatedSections.push('Nostradamus Maç Tahminleri');
+    updatedSections.push('Haftalık Fikstür Tahminleri');
   }
+  const matchLookup = buildMatchLookupMap(nextWeeklySync.matches);
 
   const cardRadarRaw = pickProp(parsed, ['cardRadar', 'kartRadari']);
   const radarRows = normalizeFixtureRadarRows(
@@ -788,23 +1116,38 @@ export function parseAndMergeImportedJson(
     updatedSections.push('Haftanın Kadrosu (Havuz & xP Güncellemesi)');
   }
 
-  const rawSquadsInput = pickProp(parsed, ['squads', 'haftaninKadrosu', 'kadrolar']);
+  const rawSquadsInput = pickProp(parsed, [
+    'tactics',
+    'squads',
+    'taktikler',
+    'kadrolar',
+    'ilk11ler',
+    'haftaninKadrosu',
+    'lineups',
+  ]);
   const squadPlayerOverrides = extractOverridesFromSquads(rawSquadsInput);
   if (squadPlayerOverrides.length > 0) {
     nextImportedOverrides = mergePlayerOverrides(nextImportedOverrides, squadPlayerOverrides);
   }
 
-  const squadsMap = normalizeSquadsMap(rawSquadsInput);
+  const squadsMap = normalizeSquadsMap(rawSquadsInput, matchLookup);
   if (squadsMap) {
     nextImportedSquads = squadsMap;
-    if (!updatedSections.some((s) => s.startsWith('Haftanın Kadrosu'))) {
-      updatedSections.push('Haftanın Kadrosu');
+    if (!updatedSections.some((s) => s.startsWith('Haftanın Kadrosu') || s.includes('Taktik'))) {
+      updatedSections.push('3 Taktik & İlk 11');
     }
   } else if ((playerUpdates && playerUpdates.length > 0) || injuries || (matches && matches.length > 0)) {
-    // Force optimizeSquad to recompute optimal 11 + bench + captain from the replaced pool
+    // Force optimizeSquad to recompute optimal 11 + captain from the replaced pool
     nextImportedSquads = undefined;
-    if (!updatedSections.some((s) => s.startsWith('Haftanın Kadrosu'))) {
-      updatedSections.push('Haftanın Kadrosu');
+    if (!updatedSections.some((s) => s.startsWith('Haftanın Kadrosu') || s.includes('Taktik'))) {
+      updatedSections.push('3 Taktik & İlk 11');
+    }
+  }
+
+  if (nextWeeklySync.captainCandidates.length === 0) {
+    const derivedCaptains = deriveCaptainsFromSquads(squadsMap, nextImportedOverrides);
+    if (derivedCaptains.length > 0) {
+      nextWeeklySync.captainCandidates = derivedCaptains;
     }
   }
 
@@ -876,6 +1219,7 @@ export function parseAndMergeImportedJson(
       importedPlayerOverrides: nextImportedOverrides,
       importedSquads: nextImportedSquads,
       importedCardPlan: nextImportedCardPlan,
+      lastRawJson: rawText.trim(),
     },
     updatedSections,
   };

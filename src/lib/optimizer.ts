@@ -12,6 +12,29 @@ import {
 export const STANDARD_BUDGET_LIMIT = 100.0;
 export const MAX_PLAYERS_PER_CLUB = 3;
 
+export const TACTIC_DEFAULTS: Record<
+  RiskMode,
+  { name: string; subtitle: string; defaultSummary: string }
+> = {
+  balanced: {
+    name: 'Dengeli & Banko',
+    subtitle: 'Güvenli Temel',
+    defaultSummary: 'Yüksek taban puan, Clean Sheet dengesi ve güvenilir banko kaptan.',
+  },
+  aggressive: {
+    name: 'Hücum & Agresif',
+    subtitle: 'Yüksek Gol Tavanı',
+    defaultSummary:
+      'Ofansif diziliş, kolay eşleşmeli hücumcular ve tavan puan odaklı kadro.',
+  },
+  all_in: {
+    name: 'Sürpriz & Differential',
+    subtitle: 'Fark Yaratan Kadro',
+    defaultSummary:
+      'Düşük sahiplikli sürpriz isimler ve şablon kıran cesur kaptan tercihi.',
+  },
+};
+
 export const SQUAD_QUOTAS: Record<Position, number> = {
   GK: 2,
   DEF: 5,
@@ -95,12 +118,23 @@ function selectBestLineup(
       .sort((a, b) => b.adjustedScore - a.adjustedScore);
 
     let objective = starters.reduce((sum, p) => sum + p.adjustedScore, 0);
-    // Subtle tactical tie-breaker for aggressive double-forward / attacking-back formations
-    if (riskMode === 'aggressive' && fmt.FWD >= 2) {
-      objective += 0.15;
-    }
-    if (riskMode === 'all_in' && fmt.FWD === 3) {
-      objective += 0.2;
+    // Distinct tactical formation tendencies per risk mode
+    if (riskMode === 'balanced' && fmt.DEF === 4) {
+      objective += fmt.name === '4-4-2' ? 0.5 : 0.35;
+    } else if (riskMode === 'aggressive') {
+      if (fmt.FWD === 3) {
+        objective += 0.95;
+      } else if (fmt.FWD === 2 && fmt.DEF === 3) {
+        objective += 0.65;
+      } else if (fmt.FWD >= 2) {
+        objective += 0.35;
+      }
+    } else if (riskMode === 'all_in') {
+      if (fmt.name === '3-5-2' || fmt.name === '3-4-3') {
+        objective += 0.85;
+      } else if (fmt.name === '5-3-2') {
+        objective += 0.55;
+      }
     }
 
     if (objective > bestObjective) {
@@ -449,6 +483,156 @@ function buildBestPartialSquad(
   );
 }
 
+/**
+ * Starting-11-First fallback when a 15-man full-quota squad cannot be built
+ * (e.g., partial JSON pool of 11-22 stars without 4.0M bench fillers).
+ * Picks the highest-scoring valid 11-player formation respecting club caps and 100M budget when feasible.
+ */
+function buildOptimalStartingXI(
+  pool: ScoredPlayer[],
+  riskMode: RiskMode,
+  unlimitedBudget: boolean
+): {
+  formation: Formation;
+  starters: ScoredPlayer[];
+  bench: ScoredPlayer[];
+  warnings: string[];
+} | null {
+  const gks = pool
+    .filter((p) => p.position === 'GK')
+    .sort((a, b) => b.adjustedScore - a.adjustedScore || a.price - b.price);
+  const defs = pool
+    .filter((p) => p.position === 'DEF')
+    .sort((a, b) => b.adjustedScore - a.adjustedScore || a.price - b.price);
+  const mids = pool
+    .filter((p) => p.position === 'MID')
+    .sort((a, b) => b.adjustedScore - a.adjustedScore || a.price - b.price);
+  const fwds = pool
+    .filter((p) => p.position === 'FWD')
+    .sort((a, b) => b.adjustedScore - a.adjustedScore || a.price - b.price);
+
+  if (gks.length === 0) return null;
+
+  const tryBuildForBudget = (enforceBudget: boolean) => {
+    let best: {
+      formation: Formation;
+      starters: ScoredPlayer[];
+      objective: number;
+    } | null = null;
+
+    // Reserve roughly 16M-18M for up to 4 cheap bench players if 15 players exist, else allow full 100M for XI
+    const xiBudgetCap = unlimitedBudget ? Infinity : STANDARD_BUDGET_LIMIT;
+
+    for (const fmt of VALID_FORMATIONS) {
+      // Greedy pick with club cap + optional budget feasibility
+      const pickForPos = (
+        list: ScoredPlayer[],
+        needed: number,
+        clubCounts: Map<string, number>,
+        currentCost: number,
+        minRemainingCost: number
+      ): ScoredPlayer[] | null => {
+        const picked: ScoredPlayer[] = [];
+        for (const p of list) {
+          if (picked.length >= needed) break;
+          if (!canAddClub(clubCounts, p.team)) continue;
+          if (enforceBudget && currentCost + p.price + minRemainingCost > xiBudgetCap + 0.001) {
+            continue;
+          }
+          picked.push(p);
+          clubCounts.set(p.team, (clubCounts.get(p.team) ?? 0) + 1);
+          currentCost = round1(currentCost + p.price);
+        }
+        return picked.length === needed ? picked : null;
+      };
+
+      const cheapestSum = (list: ScoredPlayer[], count: number) =>
+        [...list]
+          .sort((a, b) => a.price - b.price)
+          .slice(0, count)
+          .reduce((s, p) => s + p.price, 0);
+
+      const minDefCost = cheapestSum(defs, fmt.DEF);
+      const minMidCost = cheapestSum(mids, fmt.MID);
+      const minFwdCost = cheapestSum(fwds, fmt.FWD);
+
+      const clubCounts = new Map<string, number>();
+      let cost = 0;
+
+      const gkPick = pickForPos(gks, 1, clubCounts, cost, minDefCost + minMidCost + minFwdCost);
+      if (!gkPick) continue;
+      cost = round1(cost + gkPick[0].price);
+
+      const defPick = pickForPos(defs, fmt.DEF, clubCounts, cost, minMidCost + minFwdCost);
+      if (!defPick) continue;
+      cost = round1(cost + defPick.reduce((s, p) => s + p.price, 0));
+
+      const midPick = pickForPos(mids, fmt.MID, clubCounts, cost, minFwdCost);
+      if (!midPick) continue;
+      cost = round1(cost + midPick.reduce((s, p) => s + p.price, 0));
+
+      const fwdPick = pickForPos(fwds, fmt.FWD, clubCounts, cost, 0);
+      if (!fwdPick) continue;
+
+      const starters = [...gkPick, ...defPick, ...midPick, ...fwdPick];
+      let objective = starters.reduce((sum, p) => sum + p.adjustedScore, 0);
+      if (riskMode === 'balanced' && fmt.DEF === 4) {
+        objective += fmt.name === '4-4-2' ? 0.5 : 0.35;
+      } else if (riskMode === 'aggressive') {
+        objective += fmt.FWD === 3 ? 0.95 : fmt.FWD >= 2 ? 0.55 : 0;
+      } else if (riskMode === 'all_in' && (fmt.name === '3-5-2' || fmt.name === '3-4-3')) {
+        objective += 0.85;
+      }
+
+      if (!best || objective > best.objective) {
+        best = { formation: fmt.name, starters, objective };
+      }
+    }
+
+    return best;
+  };
+
+  const warnings: string[] = [];
+  let chosen = tryBuildForBudget(!unlimitedBudget);
+  if (!chosen && !unlimitedBudget) {
+    chosen = tryBuildForBudget(false);
+    if (chosen) {
+      warnings.push(
+        'Havuzdaki oyuncu fiyatları nedeniyle 100M bütçe sınırı aşılarak en güçlü ilk 11 kuruldu.'
+      );
+    }
+  }
+
+  if (!chosen) return null;
+
+  const starterIds = new Set(chosen.starters.map((p) => p.id));
+  const clubCounts = countClubs(chosen.starters);
+  let totalCost = round1(chosen.starters.reduce((s, p) => s + p.price, 0));
+  const bench: ScoredPlayer[] = [];
+
+  const remainingCandidates = pool
+    .filter((p) => !starterIds.has(p.id))
+    .sort((a, b) => a.price - b.price || b.adjustedScore - a.adjustedScore);
+
+  for (const cand of remainingCandidates) {
+    if (bench.length >= 4) break;
+    if (!canAddClub(clubCounts, cand.team)) continue;
+    if (!unlimitedBudget && round1(totalCost + cand.price) > STANDARD_BUDGET_LIMIT + 0.001) {
+      continue;
+    }
+    bench.push(cand);
+    clubCounts.set(cand.team, (clubCounts.get(cand.team) ?? 0) + 1);
+    totalCost = round1(totalCost + cand.price);
+  }
+
+  return {
+    formation: chosen.formation,
+    starters: chosen.starters,
+    bench,
+    warnings,
+  };
+}
+
 function selectCaptainAndVice(
   starters: ScoredPlayer[],
   riskMode: RiskMode,
@@ -511,20 +695,49 @@ export function optimizeSquad(options: OptimizeSquadOptions): SquadResult {
   }
 
   const scoredPool = cleanPlayers.map((p) => scorePlayer(p, riskMode));
+  const defaults = TACTIC_DEFAULTS[riskMode];
+  const warnings: string[] = [];
 
-  let squad15: ScoredPlayer[];
+  let formation: Formation = '4-4-2';
+  let starters: ScoredPlayer[] = [];
+  let bench: ScoredPlayer[] = [];
+  let costPlayers: ScoredPlayer[] = [];
+
   try {
-    squad15 = unlimitedBudget
+    const squad15 = unlimitedBudget
       ? buildUnlimitedSquad(scoredPool, riskMode)
       : buildBudgetSquad(scoredPool, riskMode);
+
+    if (squad15.length === 15) {
+      const lineup = selectBestLineup(squad15, riskMode);
+      formation = lineup.formation;
+      starters = lineup.starters;
+      bench = lineup.bench;
+      costPlayers = squad15;
+    } else {
+      throw new Error('Incomplete 15-man squad');
+    }
   } catch {
-    squad15 = buildBestPartialSquad(scoredPool, riskMode, unlimitedBudget);
+    const xiFallback = buildOptimalStartingXI(scoredPool, riskMode, unlimitedBudget);
+    if (xiFallback) {
+      formation = xiFallback.formation;
+      starters = xiFallback.starters;
+      bench = xiFallback.bench;
+      costPlayers = [...starters, ...bench];
+      warnings.push(...xiFallback.warnings);
+    } else {
+      const partial15 = buildBestPartialSquad(scoredPool, riskMode, unlimitedBudget);
+      const lineup = selectBestLineup(partial15, riskMode);
+      formation = lineup.formation;
+      starters = lineup.starters;
+      bench = lineup.bench;
+      costPlayers = partial15;
+    }
   }
 
-  const { formation, starters, bench } = selectBestLineup(squad15, riskMode);
   const { captain, viceCaptain } = selectCaptainAndVice(starters, riskMode, lockedCaptainId);
 
-  const totalCost = round1(squad15.reduce((sum, p) => sum + p.price, 0));
+  const totalCost = round1(costPlayers.reduce((sum, p) => sum + p.price, 0));
   const remainingBudget = unlimitedBudget ? 0 : round1(Math.max(0, STANDARD_BUDGET_LIMIT - totalCost));
   const starterXP = round2(starters.reduce((sum, p) => sum + p.xP, 0));
   const captainBonusXP = round2(captain?.xP ?? 0);
@@ -543,5 +756,110 @@ export function optimizeSquad(options: OptimizeSquadOptions): SquadResult {
     totalProjectedXP,
     unlimitedBudget,
     riskMode,
+    tacticName: defaults.name,
+    tacticSubtitle: defaults.subtitle,
+    tacticSummary: defaults.defaultSummary,
+    ...(warnings.length > 0 ? { warnings } : {}),
+    source: 'optimized',
   };
+}
+
+export interface BuildThreeTacticalSquadsOptions {
+  players: Player[];
+  importedSquads?: Partial<Record<RiskMode, SquadResult>>;
+  unlimitedBudget: boolean;
+  includeDoubtful?: boolean;
+  lockedCaptains?: Partial<Record<RiskMode, string | null>>;
+}
+
+function applyCaptainOverride(squad: SquadResult, lockedCaptainId?: string | null): SquadResult {
+  const defaults = TACTIC_DEFAULTS[squad.riskMode];
+  const base: SquadResult = {
+    ...squad,
+    tacticName: squad.tacticName ?? defaults.name,
+    tacticSubtitle: squad.tacticSubtitle ?? defaults.subtitle,
+    tacticSummary: squad.tacticSummary ?? defaults.defaultSummary,
+  };
+  if (!lockedCaptainId) return base;
+  const locked = base.starters.find((p) => p.id === lockedCaptainId);
+  if (!locked || locked.id === base.captainId) return base;
+
+  const captainBonusXP = round2(locked.xP);
+  return {
+    ...base,
+    captainId: locked.id,
+    viceCaptainId: base.viceCaptainId === locked.id ? base.captainId : base.viceCaptainId,
+    captainBonusXP,
+    totalProjectedXP: round2(base.starterXP + captainBonusXP),
+  };
+}
+
+/**
+ * Produces all 3 tactical Starting 11s (`balanced`, `aggressive`, `all_in`) either
+ * from imported JSON tactics or by running the tactical optimizer over the player pool.
+ */
+export function buildThreeTacticalSquads(
+  options: BuildThreeTacticalSquadsOptions
+): Record<RiskMode, SquadResult> {
+  const {
+    players,
+    importedSquads,
+    unlimitedBudget,
+    includeDoubtful = false,
+    lockedCaptains = {},
+  } = options;
+
+  const modes: RiskMode[] = ['balanced', 'aggressive', 'all_in'];
+  const result = {} as Record<RiskMode, SquadResult>;
+
+  for (const mode of modes) {
+    const imported = !unlimitedBudget ? importedSquads?.[mode] : undefined;
+    if (imported && imported.starters.length > 0) {
+      result[mode] = applyCaptainOverride(
+        {
+          ...imported,
+          source: imported.source ?? 'imported',
+        },
+        lockedCaptains[mode]
+      );
+    } else {
+      result[mode] = optimizeSquad({
+        players,
+        riskMode: mode,
+        unlimitedBudget,
+        includeDoubtful,
+        lockedCaptainId: lockedCaptains[mode],
+      });
+    }
+  }
+
+  // Ensure optimized all_in picks a distinct differential captain when pool is rich enough
+  const cleanCount = filterBlacklistedPlayers(players).filter(
+    (p) => p.status !== 'injured' && p.status !== 'suspended' && (includeDoubtful || p.status !== 'doubtful')
+  ).length;
+  if (
+    cleanCount >= 18 &&
+    result.all_in.source === 'optimized' &&
+    !lockedCaptains.all_in &&
+    result.all_in.starters.length >= 11 &&
+    result.all_in.captainId &&
+    result.all_in.captainId === result.balanced.captainId
+  ) {
+    const balancedCap = result.all_in.starters.find((p) => p.id === result.balanced.captainId);
+    const currentCapXp = balancedCap?.xP ?? 0;
+    const diffCandidate = [...result.all_in.starters]
+      .filter(
+        (p) =>
+          p.id !== result.balanced.captainId &&
+          p.ownership < 35 &&
+          currentCapXp - p.xP <= 1.5
+      )
+      .sort((a, b) => b.adjustedScore - a.adjustedScore || b.xP - a.xP)[0];
+
+    if (diffCandidate) {
+      result.all_in = applyCaptainOverride(result.all_in, diffCandidate.id);
+    }
+  }
+
+  return result;
 }

@@ -9,6 +9,7 @@ import {
 } from '../src/data/superLigSeed';
 import { assertNoBlacklistedPlayers, isBlacklistedTeam } from '../src/lib/blacklist';
 import { buildCardPlan } from '../src/lib/cardPlanner';
+import { SAMPLE_DEEP_RESEARCH_JSON } from '../src/lib/deepResearchPrompt';
 import {
   buildGenerateContentUrl,
   extractGroundingSourcesFromGenerateContent,
@@ -20,11 +21,20 @@ import {
   getCachedWorkingModel,
   resetCachedWorkingModel,
 } from '../src/lib/geminiSync';
-import { parseAndMergeImportedJson } from '../src/lib/jsonImporter';
-import { optimizeSquad, STANDARD_BUDGET_LIMIT } from '../src/lib/optimizer';
+import { parseAndMergeImportedJson, previewImportedJson } from '../src/lib/jsonImporter';
+import {
+  buildThreeTacticalSquads,
+  optimizeSquad,
+  STANDARD_BUDGET_LIMIT,
+} from '../src/lib/optimizer';
 import { buildActivePlayersPool, normalizeFoldedName } from '../src/lib/playerPool';
 import { scorePlayer } from '../src/lib/scoring';
 import { DEFAULT_APP_STATE } from '../src/lib/storage';
+import {
+  CLOUD_GEMINI_MODELS,
+  generateCloudWeeklyJson,
+  validateAndBuildWeeklyOutput,
+} from '../src/lib/weeklyUpdater';
 import { Player, Position, TeamFixtureRow } from '../src/types/fantasy';
 
 function buildSyntheticTestPool(): Player[] {
@@ -855,4 +865,291 @@ test('Diacritic-insensitive matching updates player override cleanly within acti
   assert.equal(pool.length, 1);
   assert.equal(pool[0].xPOverride, 11.1);
   assert.equal(pool[0].price, 8.8);
+});
+
+test('SAMPLE_DEEP_RESEARCH_JSON parses cleanly with 9 matches, 3 distinct tactical XIs, and zero Amedspor', () => {
+  const preview = previewImportedJson(SAMPLE_DEEP_RESEARCH_JSON);
+  assert.equal(preview.ok, true);
+  if (preview.ok) {
+    assert.equal(preview.summary.gameweek, 15);
+    assert.equal(preview.summary.matchCount, 9);
+    assert.equal(preview.summary.tacticCount, 3);
+  }
+
+  const { nextState } = parseAndMergeImportedJson(SAMPLE_DEEP_RESEARCH_JSON, DEFAULT_APP_STATE);
+  assert.equal(nextState.weeklySync.matches.length, 9);
+  assert.equal(nextState.weeklySync.captainCandidates.length, 3);
+
+  const squads = buildThreeTacticalSquads({
+    players: [],
+    importedSquads: nextState.importedSquads,
+    unlimitedBudget: false,
+  });
+
+  for (const mode of ['balanced', 'aggressive', 'all_in'] as const) {
+    assert.equal(squads[mode].starters.length, 11);
+    assertNoBlacklistedPlayers([...squads[mode].starters, ...squads[mode].bench]);
+  }
+  assert.equal(squads.balanced.formation, '4-4-2');
+  assert.equal(squads.aggressive.formation, '3-4-3');
+  assert.equal(squads.all_in.formation, '3-5-2');
+  assert.notEqual(squads.balanced.captainId, squads.all_in.captainId);
+});
+
+test('Importing tactics as an array with 11 starters and 0 bench players succeeds and enriches fixtures', () => {
+  const arrayTacticsJson = JSON.stringify({
+    gameweek: 16,
+    matches: [
+      { homeTeam: 'Galatasaray', awayTeam: 'Eyüpspor', predictedScore: '3 - 1', confidence: '%82' },
+      { homeTeam: 'Fenerbahçe', awayTeam: 'Konyaspor', predictedScore: '2 - 0', confidence: 0.78 },
+    ],
+    tactics: [
+      {
+        mode: 'balanced',
+        name: 'Özel Dengeli 11',
+        summary: 'Test özeti',
+        formation: '4-4-2',
+        captain: 'Victor Osimhen',
+        starters: [
+          { name: 'Fernando Muslera', team: 'Galatasaray', position: 'KALECI', price: 5.5, xP: 6.2 },
+          { name: 'Davinson Sánchez', team: 'Galatasaray', position: 'DEFANS', price: 6.0, xP: 6.6 },
+          { name: 'Ferdi Kadıoğlu', team: 'Fenerbahçe', position: 'DEF', price: 6.0, xP: 6.4 },
+          { name: 'Jonas Svensson', team: 'Beşiktaş', position: 'DEF', price: 5.0, xP: 5.6 },
+          { name: 'Pedro Malheiro', team: 'Trabzonspor', position: 'DEF', price: 5.2, xP: 5.9 },
+          { name: 'Dušan Tadić', team: 'Fenerbahçe', position: 'ORTA SAHA', price: 8.5, xP: 9.1 },
+          { name: 'Gabriel Sara', team: 'Galatasaray', position: 'MID', price: 7.5, xP: 8.3 },
+          { name: 'Rafa Silva', team: 'Beşiktaş', position: 'MID', price: 8.2, xP: 8.4 },
+          { name: 'Edin Višća', team: 'Trabzonspor', position: 'MID', price: 6.8, xP: 7.2 },
+          { name: 'Victor Osimhen', team: 'Galatasaray', position: 'FORVET', price: 11.0, xP: 10.5 },
+          { name: 'Simon Banza', team: 'Trabzonspor', position: 'FWD', price: 8.0, xP: 8.1 },
+        ],
+      },
+    ],
+  });
+
+  const { nextState } = parseAndMergeImportedJson(arrayTacticsJson, DEFAULT_APP_STATE);
+  const balanced = nextState.importedSquads?.balanced;
+  assert.ok(balanced);
+  assert.equal(balanced.starters.length, 11);
+  assert.equal(balanced.bench.length, 0);
+  assert.equal(balanced.tacticName, 'Özel Dengeli 11');
+  assert.equal(balanced.tacticSummary, 'Test özeti');
+  assert.equal(balanced.warnings?.length, 1); // GS has 4 players -> non-blocking warning
+  const gsGk = balanced.starters.find((p) => p.name === 'Fernando Muslera');
+  assert.equal(gsGk?.nextFixture.opponent, 'Eyüpspor');
+  assert.equal(gsGk?.nextFixture.isHome, true);
+  assert.equal(nextState.weeklySync.captainCandidates.length, 3);
+  assert.equal(nextState.weeklySync.captainCandidates[0].playerName, 'Victor Osimhen');
+});
+
+test('Player pool WITHOUT tactics and WITHOUT ownership produces 3 distinct Starting 11s', () => {
+  const poolJson = JSON.stringify({
+    gameweek: 17,
+    players: [
+      { name: 'Fernando Muslera', team: 'Galatasaray', pos: 'GK', price: 5.5, xP: 6.5 },
+      { name: 'Okan Kocuk', team: 'Samsunspor', pos: 'GK', price: 4.5, xP: 6.2 },
+      { name: 'Uğurcan Çakır', team: 'Trabzonspor', pos: 'GK', price: 5.0, xP: 6.0 },
+      { name: 'Davinson Sánchez', team: 'Galatasaray', pos: 'DEF', price: 6.0, xP: 6.9, isAttackingDefender: true },
+      { name: 'Ferdi Kadıoğlu', team: 'Fenerbahçe', pos: 'DEF', price: 6.0, xP: 6.7, isAttackingDefender: true },
+      { name: 'Jonas Svensson', team: 'Beşiktaş', pos: 'DEF', price: 5.0, xP: 5.8 },
+      { name: 'Eren Elmalı', team: 'Trabzonspor', pos: 'DEF', price: 4.8, xP: 5.6 },
+      { name: 'Zeki Yavru', team: 'Samsunspor', pos: 'DEF', price: 4.4, xP: 6.1, ceilingRating: 88, isSetPieceTaker: true, isAttackingDefender: true },
+      { name: 'Guilherme', team: 'Konyaspor', pos: 'DEF', price: 4.5, xP: 5.9, ceilingRating: 85, isSetPieceTaker: true, isAttackingDefender: true },
+      { name: 'Dušan Tadić', team: 'Fenerbahçe', pos: 'MID', price: 8.5, xP: 9.2, ceilingRating: 90, isPenaltyTaker: true },
+      { name: 'Rafa Silva', team: 'Beşiktaş', pos: 'MID', price: 8.2, xP: 8.6, ceilingRating: 89 },
+      { name: 'Gabriel Sara', team: 'Galatasaray', pos: 'MID', price: 7.5, xP: 8.3, ceilingRating: 87 },
+      { name: 'Carlo Holse', team: 'Samsunspor', pos: 'MID', price: 6.0, xP: 8.5, ceilingRating: 93 },
+      { name: 'Alexandru Maxim', team: 'Gaziantep FK', pos: 'MID', price: 5.6, xP: 7.8, ceilingRating: 90, isPenaltyTaker: true },
+      { name: 'Edin Višća', team: 'Trabzonspor', pos: 'MID', price: 6.8, xP: 7.4, ceilingRating: 84 },
+      { name: 'Victor Osimhen', team: 'Galatasaray', pos: 'FWD', price: 11.0, xP: 10.4, ceilingRating: 95, isPenaltyTaker: true },
+      { name: 'Youssef En-Nesyri', team: 'Fenerbahçe', pos: 'FWD', price: 8.8, xP: 8.7, ceilingRating: 91 },
+      { name: 'Rômulo', team: 'Göztepe', pos: 'FWD', price: 6.2, xP: 9.1, ceilingRating: 94, isPenaltyTaker: true },
+      { name: 'Rey Manaj', team: 'Sivasspor', pos: 'FWD', price: 6.4, xP: 8.1, ceilingRating: 90, isPenaltyTaker: true },
+    ],
+  });
+
+  const { nextState } = parseAndMergeImportedJson(poolJson, DEFAULT_APP_STATE);
+  const pool = buildActivePlayersPool({
+    basePlayers: [],
+    matches: nextState.weeklySync.matches,
+    injuries: nextState.weeklySync.injuries,
+    playerOverrides: nextState.importedPlayerOverrides,
+  });
+
+  const squads = buildThreeTacticalSquads({
+    players: pool,
+    importedSquads: nextState.importedSquads,
+    unlimitedBudget: false,
+  });
+
+  assert.equal(squads.balanced.starters.length, 11);
+  assert.equal(squads.aggressive.starters.length, 11);
+  assert.equal(squads.all_in.starters.length, 11);
+
+  const balancedSet = new Set(squads.balanced.starters.map((p) => p.name));
+  const allInDiffs = squads.all_in.starters.filter((p) => !balancedSet.has(p.name)).length;
+  assert.ok(allInDiffs >= 1);
+  assert.notEqual(squads.balanced.captainId, squads.all_in.captainId);
+});
+
+test('Partial pool of 14 expensive players still builds valid 11-player Starting XIs', () => {
+  const expensivePool: Player[] = [
+    ...buildSyntheticTestPool()
+      .filter((p) => p.position === 'GK')
+      .slice(0, 1)
+      .map((p) => ({ ...p, price: 8.0 })),
+    ...buildSyntheticTestPool()
+      .filter((p) => p.position === 'DEF')
+      .slice(0, 5)
+      .map((p) => ({ ...p, price: 9.0 })),
+    ...buildSyntheticTestPool()
+      .filter((p) => p.position === 'MID')
+      .slice(0, 5)
+      .map((p) => ({ ...p, price: 10.0 })),
+    ...buildSyntheticTestPool()
+      .filter((p) => p.position === 'FWD')
+      .slice(0, 3)
+      .map((p) => ({ ...p, price: 11.0 })),
+  ];
+
+  const result = optimizeSquad({
+    players: expensivePool,
+    riskMode: 'balanced',
+    unlimitedBudget: false,
+  });
+
+  assert.equal(result.starters.length, 11);
+  assert.equal(result.starters.filter((p) => p.position === 'GK').length, 1);
+  assertNoBlacklistedPlayers([...result.starters, ...result.bench]);
+});
+
+test('Forgiving match prediction parsing supports Turkish keys, inferred result, % confidence, and inferred FDR', () => {
+  const trJson = JSON.stringify({
+    hafta: 18,
+    haftalikFikstur: [
+      {
+        evSahibi: 'Fenerbahçe',
+        deplasman: 'Sivasspor',
+        saat: 'Pazar 19:00',
+        skor: '3 - 1',
+        guven: '%80',
+        oneri: 'Tadić Gol',
+        analiz: 'İç sahada net favori.',
+      },
+      {
+        ev: 'Göztepe',
+        dep: 'Konyaspor',
+        tahminiSkor: '1 - 1',
+        guvenOrani: 0.62,
+      },
+    ],
+  });
+
+  const { nextState } = parseAndMergeImportedJson(trJson, DEFAULT_APP_STATE);
+  assert.equal(nextState.weeklySync.gameweek, 18);
+  assert.equal(nextState.weeklySync.matches.length, 2);
+  assert.equal(nextState.weeklySync.matches[0].predictedResult, 'MS 1');
+  assert.equal(nextState.weeklySync.matches[0].confidence, 80);
+  assert.equal(nextState.weeklySync.matches[0].fdrHome, 1);
+  assert.equal(nextState.weeklySync.matches[0].fdrAway, 5);
+  assert.equal(nextState.weeklySync.matches[1].predictedResult, 'MS X');
+  assert.equal(nextState.weeklySync.matches[1].confidence, 62);
+  assert.equal(nextState.weeklySync.matches[1].fdrHome, 3);
+});
+
+test('validateAndBuildWeeklyOutput produces valid WeeklyFilePayload and round-trips through importer', () => {
+  const payload = validateAndBuildWeeklyOutput(SAMPLE_DEEP_RESEARCH_JSON, {
+    model: 'gemini-3.8-flash',
+    usedGrounding: true,
+    generatedAt: '2026-12-06T14:00:00.000Z',
+  });
+
+  assert.equal(payload.gameweek, 15);
+  assert.equal(payload.matches.length, 9);
+  assert.equal(payload.generatedBy.model, 'gemini-3.8-flash');
+  assert.equal(payload.generatedBy.usedGrounding, true);
+  assert.equal(payload.tactics.balanced.starters.length, 11);
+  assert.equal(payload.tactics.aggressive.starters.length, 11);
+  assert.equal(payload.tactics.all_in.starters.length, 11);
+  assertNoBlacklistedPlayers(payload.players);
+
+  const reimported = parseAndMergeImportedJson(JSON.stringify(payload), DEFAULT_APP_STATE);
+  assert.equal(reimported.nextState.weeklySync.matches.length, 9);
+  assert.equal(reimported.nextState.importedSquads?.balanced?.starters.length, 11);
+  assert.equal(reimported.nextState.importedSquads?.aggressive?.starters.length, 11);
+  assert.equal(reimported.nextState.importedSquads?.all_in?.starters.length, 11);
+});
+
+test('validateAndBuildWeeklyOutput rejects incomplete matches or pools that cannot form 11 starters', () => {
+  const tooFewMatches = JSON.stringify({
+    gameweek: 15,
+    matches: [
+      { homeTeam: 'Galatasaray', awayTeam: 'Kasımpaşa', predictedScore: '2 - 0' },
+    ],
+    players: [],
+  });
+  assert.throws(() => validateAndBuildWeeklyOutput(tooFewMatches), /Yetersiz maç tahmini/);
+
+  const tooFewPlayers = JSON.stringify({
+    gameweek: 15,
+    matches: Array.from({ length: 9 }, (_, i) => ({
+      id: `m-${i + 1}`,
+      homeTeam: `Takım A${i}`,
+      awayTeam: `Takım B${i}`,
+      predictedScore: '1 - 0',
+    })),
+    players: [
+      { name: 'Tek Kaleci', team: 'Galatasaray', pos: 'GK', price: 5.0, xP: 6.0 },
+    ],
+  });
+  assert.throws(() => validateAndBuildWeeklyOutput(tooFewPlayers), /11 kişilik ilk 11 tamamlanamadı/);
+});
+
+test('generateCloudWeeklyJson tries googleSearch on gemini-3.8-flash first, falls back on 429/503, and aborts on 401', async () => {
+  const visited: string[] = [];
+  const mockFetch: typeof fetch = async (url, init) => {
+    const match = String(url).match(/\/models\/([^:]+):generateContent/);
+    const model = match ? match[1] : '';
+    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    visited.push(`${model}:${'tools' in body ? 'search' : 'std'}`);
+
+    if (model === CLOUD_GEMINI_MODELS[0]) {
+      return new Response(JSON.stringify({ error: { code: 429, message: 'Quota' } }), {
+        status: 429,
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: SAMPLE_DEEP_RESEARCH_JSON }] } }],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const res = await generateCloudWeeklyJson('valid-key', {
+    fetchImpl: mockFetch,
+    timeoutMs: 5000,
+  });
+
+  assert.deepEqual(visited, [
+    `${CLOUD_GEMINI_MODELS[0]}:search`,
+    `${CLOUD_GEMINI_MODELS[1]}:search`,
+  ]);
+  assert.equal(res.model, CLOUD_GEMINI_MODELS[1]);
+  assert.equal(res.usedGrounding, true);
+  assert.equal(res.payload.gameweek, 15);
+
+  let authCalls = 0;
+  const authFailFetch: typeof fetch = async () => {
+    authCalls++;
+    return new Response(JSON.stringify({ error: { code: 401, message: 'API_KEY_INVALID' } }), {
+      status: 401,
+    });
+  };
+
+  await assert.rejects(
+    () => generateCloudWeeklyJson('bad-key', { fetchImpl: authFailFetch, timeoutMs: 5000 }),
+    /API_KEY_INVALID/
+  );
+  assert.equal(authCalls, 1);
 });

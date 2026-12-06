@@ -1,13 +1,13 @@
 'use client';
 
-import { Settings, ShieldCheck } from 'lucide-react';
+import { FileJson, ShieldCheck, Sparkles } from 'lucide-react';
 import { RiskMode } from '@/types/fantasy';
 
 interface HeaderBarProps {
   gameweek: number;
+  hasData: boolean;
   riskMode: RiskMode;
-  hasApiKey: boolean;
-  onOpenSettings: () => void;
+  onOpenJsonModal: (tab?: 'import' | 'prompt') => void;
 }
 
 const RISK_BADGE: Record<RiskMode, { label: string; classes: string }> = {
@@ -20,56 +20,60 @@ const RISK_BADGE: Record<RiskMode, { label: string; classes: string }> = {
     classes: 'border-[#FF9F1C]/40 bg-[#FF9F1C]/10 text-[#FF9F1C]',
   },
   all_in: {
-    label: 'All-In',
+    label: 'Sürpriz',
     classes: 'border-[#FF5500]/45 bg-[#FF5500]/15 text-[#FF5500]',
   },
 };
 
 export default function HeaderBar({
   gameweek,
+  hasData,
   riskMode,
-  hasApiKey,
-  onOpenSettings,
+  onOpenJsonModal,
 }: HeaderBarProps) {
   const badge = RISK_BADGE[riskMode];
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#24242C] bg-[#0A0A0C]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#24242C] bg-[#141418]">
+      <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between gap-2 px-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#24242C] bg-[#141418]">
             <ShieldCheck className="h-4 w-4 text-[#00E676]" />
           </div>
-          <div>
-            <h1 className="text-[13px] font-bold tracking-tight text-[#F4F4F6] leading-none">
+          <div className="min-w-0">
+            <h1 className="truncate text-[13px] font-bold tracking-tight text-[#F4F4F6] leading-none">
               TFF FL Kadro Mühendisi
             </h1>
             <div className="mt-1 flex items-center gap-1.5 text-[10px] text-[#9A9AA6]">
-              <span className="num font-semibold text-[#00E676]">H{gameweek}</span>
+              <span className="num font-semibold text-[#00E676]">
+                {hasData ? `H${gameweek}` : 'JSON Bekleniyor'}
+              </span>
               <span className="text-[#24242C]">•</span>
-              <span>xP Veri Motoru</span>
+              <span className={`rounded-full border px-1.5 py-px text-[9px] font-semibold ${badge.classes}`}>
+                {badge.label}
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span
-            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${badge.classes}`}
-          >
-            {badge.label}
-          </span>
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
-            onClick={onOpenSettings}
-            aria-label="Ayarlar ve API Anahtarı"
-            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#24242C] bg-[#141418] text-[#9A9AA6] transition hover:border-[#3A3A46] hover:text-[#F4F4F6] active:scale-95"
+            onClick={() => onOpenJsonModal('prompt')}
+            aria-label="Gemini Deep Research Promptu"
+            title="Deep Research Promptu"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#24242C] bg-[#141418] text-[#9A9AA6] transition hover:border-[#00E676]/50 hover:text-[#00E676] active:scale-95"
           >
-            <Settings className="h-4 w-4" />
-            <span
-              className={`absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full ${
-                hasApiKey ? 'bg-[#00E676]' : 'bg-[#FF5500]'
-              }`}
-            />
+            <Sparkles className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenJsonModal('import')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#00E676] px-2.5 py-1.5 text-[11px] font-extrabold text-[#0A0A0C] transition hover:brightness-110 active:scale-95"
+          >
+            <FileJson className="h-3.5 w-3.5" />
+            <span>JSON Güncelle</span>
           </button>
         </div>
       </div>
