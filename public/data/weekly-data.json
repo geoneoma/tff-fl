@@ -1,9 +1,1813 @@
 {
-  "gameweek": null,
-  "weekLabel": "",
-  "matches": [],
-  "injuries": [],
-  "captainCandidates": [],
-  "players": [],
-  "tactics": {}
+  "gameweek": 15,
+  "weekLabel": "15. Hafta · Deep Research Analizi",
+  "updatedAt": "2026-12-06T20:46:05.526Z",
+  "generatedBy": {
+    "model": "gemini-3.5-flash-lite",
+    "usedGrounding": false
+  },
+  "matches": [
+    {
+      "id": "m1",
+      "homeTeam": "Galatasaray",
+      "awayTeam": "Sivasspor",
+      "kickoff": "Cuma 20:00",
+      "predictedScore": "3 - 1",
+      "predictedResult": "MS 1",
+      "confidence": 85,
+      "keyPick": "Victor Osimhen Gol / MS 1",
+      "reasoning": "Galatasaray'ın iç saha baskısı ve yüksek xG üretimi, formsuz Sivasspor savunması karşısında net bir galibiyet getirecektir.",
+      "fdrHome": 2,
+      "fdrAway": 4
+    },
+    {
+      "id": "m2",
+      "homeTeam": "Fenerbahçe",
+      "awayTeam": "Gaziantep FK",
+      "kickoff": "Cumartesi 16:00",
+      "predictedScore": "2 - 0",
+      "predictedResult": "MS 1",
+      "confidence": 82,
+      "keyPick": "Dusan Tadic Asist / Clean Sheet",
+      "reasoning": "Fenerbahçe Kadıköy'de defansif güvenliği ön planda tutarak kontrolü elinde tutacak ve maçı kazanacaktır.",
+      "fdrHome": 2,
+      "fdrAway": 4
+    },
+    {
+      "id": "m3",
+      "homeTeam": "Beşiktaş",
+      "awayTeam": "Alanyaspor",
+      "kickoff": "Cumartesi 19:00",
+      "predictedScore": "2 - 1",
+      "predictedResult": "MS 1",
+      "confidence": 75,
+      "keyPick": "Ciro Immobile Gol / KG Var",
+      "reasoning": "Beşiktaş hücumda etkili olsa da savunmada açıklar veriyor. Alanya deplasmanda gol bulur ancak ev sahibi kazanır.",
+      "fdrHome": 2,
+      "fdrAway": 3
+    },
+    {
+      "id": "m4",
+      "homeTeam": "Trabzonspor",
+      "awayTeam": "Kasımpaşa",
+      "kickoff": "Pazar 13:30",
+      "predictedScore": "1 - 1",
+      "predictedResult": "MS X",
+      "confidence": 65,
+      "keyPick": "KG Var / Sürpriz Beraberlik",
+      "reasoning": "Trabzonspor'un istikrarsız grafiği ve Kasımpaşa'nın hızlı hücumcuları bu eşleşmede puan paylaşımını muhtemel kılıyor.",
+      "fdrHome": 3,
+      "fdrAway": 3
+    },
+    {
+      "id": "m5",
+      "homeTeam": "Başakşehir",
+      "awayTeam": "Antalyaspor",
+      "kickoff": "Pazar 16:00",
+      "predictedScore": "2 - 0",
+      "predictedResult": "MS 1",
+      "confidence": 78,
+      "keyPick": "Krzysztof Piatek Gol / Clean Sheet",
+      "reasoning": "Başakşehir iç sahada rakibine az pozisyon veriyor. Piatek önderliğinde üç puanı alırlar.",
+      "fdrHome": 2,
+      "fdrAway": 4
+    },
+    {
+      "id": "m6",
+      "homeTeam": "Samsunspor",
+      "awayTeam": "Bodrum FK",
+      "kickoff": "Pazar 19:00",
+      "predictedScore": "1 - 0",
+      "predictedResult": "MS 1",
+      "confidence": 70,
+      "keyPick": "Clean Sheet / Ev Sahibi Kazanır",
+      "reasoning": "Karadeniz ekibi sert savunması ve iç saha avantajıyla az golü olan zorlu maçı kazanır.",
+      "fdrHome": 2,
+      "fdrAway": 3
+    },
+    {
+      "id": "m7",
+      "homeTeam": "Eyüpspor",
+      "awayTeam": "Kayserispor",
+      "kickoff": "Pazartesi 20:00",
+      "predictedScore": "2 - 1",
+      "predictedResult": "MS 1",
+      "confidence": 72,
+      "keyPick": "Mame Thiam Gol",
+      "reasoning": "Eyüpspor ligin renkli ve üretken takımlarından biri. Kayseri karşısında favoriler.",
+      "fdrHome": 2,
+      "fdrAway": 3
+    },
+    {
+      "id": "m8",
+      "homeTeam": "Konyaspor",
+      "awayTeam": "Rizespor",
+      "kickoff": "Pazartesi 20:00",
+      "predictedScore": "1 - 1",
+      "predictedResult": "MS X",
+      "confidence": 60,
+      "keyPick": "Alt / Dengeli Maç",
+      "reasoning": "İki denk takımın mücadelesinde taktik savaşları öne çıkacak ve maçın berabere bitme ihtimali yüksek.",
+      "fdrHome": 3,
+      "fdrAway": 3
+    },
+    {
+      "id": "m9",
+      "homeTeam": "Göztepe",
+      "awayTeam": "Hatayspor",
+      "kickoff": "Pazar 19:00",
+      "predictedScore": "2 - 0",
+      "predictedResult": "MS 1",
+      "confidence": 76,
+      "keyPick": "İç Saha Galibiyeti / Clean Sheet",
+      "reasoning": "Göztepe'nin iç saha taraftar baskısı, Hatayspor'un deplasman zafiyetleriyle birleşince net bir ev sahibi üstünlüğü doğuyor.",
+      "fdrHome": 2,
+      "fdrAway": 4
+    }
+  ],
+  "injuries": [
+    {
+      "playerName": "Mauro Icardi",
+      "team": "Galatasaray",
+      "status": "injured",
+      "note": "Uzun süreli sakatlık"
+    },
+    {
+      "playerName": "Fred",
+      "team": "Fenerbahçe",
+      "status": "doubtful",
+      "note": "Hafif adale sakatlığı, durumu maç saatinde belli olacak"
+    },
+    {
+      "playerName": "Semih Kılıçsoy",
+      "team": "Beşiktaş",
+      "status": "doubtful",
+      "note": "Sakatlığını atlattı, kadroda"
+    }
+  ],
+  "captainCandidates": [
+    {
+      "playerName": "Victor Osimhen",
+      "team": "Galatasaray",
+      "position": "FWD",
+      "tier": "Banko",
+      "opponent": "Sivasspor (E)",
+      "xP": 9.8,
+      "x2Points": 19.6,
+      "x3Points": 29.4,
+      "ownership": 64,
+      "rationale": "İç sahada Sivasspor karşısında haftanın en yüksek tavan puan potansiyeline sahip ismi."
+    },
+    {
+      "playerName": "Dusan Tadic",
+      "team": "Fenerbahçe",
+      "position": "MID",
+      "tier": "Dengeli",
+      "opponent": "Gaziantep FK (E)",
+      "xP": 8.4,
+      "x2Points": 16.8,
+      "x3Points": 25.2,
+      "ownership": 42,
+      "rationale": "Penaltı atıcısı olması ve duran toplardaki etkinliğiyle güven veren kaptan alternatifi."
+    }
+  ],
+  "players": [
+    {
+      "id": "imported-p-1",
+      "name": "Fernando Muslera",
+      "team": "Galatasaray",
+      "teamShort": "GAL",
+      "position": "GK",
+      "price": 6,
+      "ownership": 35,
+      "xP": 5.8,
+      "ceilingRating": 78,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Sivasspor",
+        "opponentShort": "SİV",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Yüksek clean sheet potansiyeli"
+      ]
+    },
+    {
+      "id": "imported-p-2",
+      "name": "Dominik Livakovic",
+      "team": "Fenerbahçe",
+      "teamShort": "FEN",
+      "position": "GK",
+      "price": 5.8,
+      "ownership": 28,
+      "xP": 5.5,
+      "ceilingRating": 75,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Gaziantep FK",
+        "opponentShort": "GFK",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Güvenli iç saha maçı"
+      ]
+    },
+    {
+      "id": "imported-p-3",
+      "name": "Mert Günok",
+      "team": "Beşiktaş",
+      "teamShort": "BEŞ",
+      "position": "GK",
+      "price": 5.2,
+      "ownership": 15,
+      "xP": 4.8,
+      "ceilingRating": 70,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Alanyaspor",
+        "opponentShort": "ALA",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Kurtarış yüzdesi yüksek"
+      ]
+    },
+    {
+      "id": "imported-p-4",
+      "name": "Uğurcan Çakır",
+      "team": "Trabzonspor",
+      "teamShort": "TRA",
+      "position": "GK",
+      "price": 5,
+      "ownership": 18,
+      "xP": 4.5,
+      "ceilingRating": 72,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Kasımpaşa",
+        "opponentShort": "KAS",
+        "isHome": true,
+        "fdr": 3,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "İç saha forması"
+      ]
+    },
+    {
+      "id": "imported-p-5",
+      "name": "Davinson Sanchez",
+      "team": "Galatasaray",
+      "teamShort": "GAL",
+      "position": "DEF",
+      "price": 5.6,
+      "ownership": 40,
+      "xP": 6.2,
+      "ceilingRating": 80,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": true,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Sivasspor",
+        "opponentShort": "SİV",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Duran toplardan kafa golü tehdidi"
+      ]
+    },
+    {
+      "id": "imported-p-6",
+      "name": "Alexander Djiku",
+      "team": "Fenerbahçe",
+      "teamShort": "FEN",
+      "position": "DEF",
+      "price": 5.3,
+      "ownership": 22,
+      "xP": 5.4,
+      "ceilingRating": 74,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Gaziantep FK",
+        "opponentShort": "GFK",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Clean sheet adayı"
+      ]
+    },
+    {
+      "id": "imported-p-7",
+      "name": "Arthur Masuaku",
+      "team": "Beşiktaş",
+      "teamShort": "BEŞ",
+      "position": "DEF",
+      "price": 4.9,
+      "ownership": 19,
+      "xP": 5.2,
+      "ceilingRating": 76,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": true,
+      "isAttackingDefender": true,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Alanyaspor",
+        "opponentShort": "ALA",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Asist potansiyeli yüksek sol bek"
+      ]
+    },
+    {
+      "id": "imported-p-8",
+      "name": "Bright Osayi-Samuel",
+      "team": "Fenerbahçe",
+      "teamShort": "FEN",
+      "position": "DEF",
+      "price": 5.2,
+      "ownership": 25,
+      "xP": 5.6,
+      "ceilingRating": 78,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": true,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Gaziantep FK",
+        "opponentShort": "GFK",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Hücuma bindirmeleriyle bilinir"
+      ]
+    },
+    {
+      "id": "imported-p-9",
+      "name": "Abdülkerim Bardakcı",
+      "team": "Galatasaray",
+      "teamShort": "GAL",
+      "position": "DEF",
+      "price": 5,
+      "ownership": 24,
+      "xP": 5.3,
+      "ceilingRating": 75,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": true,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Sivasspor",
+        "opponentShort": "SİV",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Duran top gol tehlikesi"
+      ]
+    },
+    {
+      "id": "imported-p-10",
+      "name": "Jonas Svensson",
+      "team": "Beşiktaş",
+      "teamShort": "BEŞ",
+      "position": "DEF",
+      "price": 4.6,
+      "ownership": 12,
+      "xP": 4.6,
+      "ceilingRating": 68,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Alanyaspor",
+        "opponentShort": "ALA",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Ekonomik savunma alternatifi"
+      ]
+    },
+    {
+      "id": "imported-p-11",
+      "name": "Gökhan Gül",
+      "team": "Başakşehir",
+      "teamShort": "BAŞ",
+      "position": "DEF",
+      "price": 4.4,
+      "ownership": 8,
+      "xP": 4.2,
+      "ceilingRating": 65,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Antalyaspor",
+        "opponentShort": "ANT",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Bütçe dostu stoper"
+      ]
+    },
+    {
+      "id": "imported-p-12",
+      "name": "Zeki Yavru",
+      "team": "Samsunspor",
+      "teamShort": "SAM",
+      "position": "DEF",
+      "price": 4.5,
+      "ownership": 14,
+      "xP": 4.7,
+      "ceilingRating": 69,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": true,
+      "isAttackingDefender": true,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Bodrum FK",
+        "opponentShort": "BOD",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Duran top ve korner kullanıyor"
+      ]
+    },
+    {
+      "id": "imported-p-13",
+      "name": "Dusan Tadic",
+      "team": "Fenerbahçe",
+      "teamShort": "FEN",
+      "position": "MID",
+      "price": 9.5,
+      "ownership": 42,
+      "xP": 8.4,
+      "ceilingRating": 88,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": true,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Gaziantep FK",
+        "opponentShort": "GFK",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Penaltı ve duran top sorumlusu"
+      ]
+    },
+    {
+      "id": "imported-p-14",
+      "name": "Gabriel Sara",
+      "team": "Galatasaray",
+      "teamShort": "GAL",
+      "position": "MID",
+      "price": 8.2,
+      "ownership": 38,
+      "xP": 7.9,
+      "ceilingRating": 85,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": true,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Sivasspor",
+        "opponentShort": "SİV",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Harika orta saha asistanı"
+      ]
+    },
+    {
+      "id": "imported-p-15",
+      "name": "Rafa Silva",
+      "team": "Beşiktaş",
+      "teamShort": "BEŞ",
+      "position": "MID",
+      "price": 9.2,
+      "ownership": 45,
+      "xP": 8.1,
+      "ceilingRating": 86,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Alanyaspor",
+        "opponentShort": "ALA",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Kritik paslar ve gol katkısı"
+      ]
+    },
+    {
+      "id": "imported-p-16",
+      "name": "Sebastian Szymanski",
+      "team": "Fenerbahçe",
+      "teamShort": "FEN",
+      "position": "MID",
+      "price": 8,
+      "ownership": 30,
+      "xP": 7.2,
+      "ceilingRating": 82,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Gaziantep FK",
+        "opponentShort": "GFK",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Yüksek pres ve ceza sahası koşuları"
+      ]
+    },
+    {
+      "id": "imported-p-17",
+      "name": "Barış Alper Yılmaz",
+      "team": "Galatasaray",
+      "teamShort": "GAL",
+      "position": "MID",
+      "price": 8.5,
+      "ownership": 50,
+      "xP": 8,
+      "ceilingRating": 89,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": true,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Sivasspor",
+        "opponentShort": "SİV",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Patlayıcı hız ve skor katkısı"
+      ]
+    },
+    {
+      "id": "imported-p-18",
+      "name": "Edin Visca",
+      "team": "Trabzonspor",
+      "teamShort": "TRA",
+      "position": "MID",
+      "price": 7.5,
+      "ownership": 16,
+      "xP": 6.5,
+      "ceilingRating": 78,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": true,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Kasımpaşa",
+        "opponentShort": "KAS",
+        "isHome": true,
+        "fdr": 3,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Duran top ustası"
+      ]
+    },
+    {
+      "id": "imported-p-19",
+      "name": "Olivier Kemen",
+      "team": "Başakşehir",
+      "teamShort": "BAŞ",
+      "position": "MID",
+      "price": 6,
+      "ownership": 10,
+      "xP": 5.5,
+      "ceilingRating": 72,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Antalyaspor",
+        "opponentShort": "ANT",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Fiyat/performans orta saha"
+      ]
+    },
+    {
+      "id": "imported-p-20",
+      "name": "Emre Kılınç",
+      "team": "Samsunspor",
+      "teamShort": "SAM",
+      "position": "MID",
+      "price": 5.8,
+      "ownership": 9,
+      "xP": 5.2,
+      "ceilingRating": 70,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": true,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Bodrum FK",
+        "opponentShort": "BOD",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Takımın hücum lideri"
+      ]
+    },
+    {
+      "id": "imported-p-21",
+      "name": "Victor Osimhen",
+      "team": "Galatasaray",
+      "teamShort": "GAL",
+      "position": "FWD",
+      "price": 11.5,
+      "ownership": 64,
+      "xP": 9.8,
+      "ceilingRating": 95,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Sivasspor",
+        "opponentShort": "SİV",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Haftanın 1 numaralı kaptan adayı"
+      ]
+    },
+    {
+      "id": "imported-p-22",
+      "name": "Edin Dzeko",
+      "team": "Fenerbahçe",
+      "teamShort": "FEN",
+      "position": "FWD",
+      "price": 9.8,
+      "ownership": 36,
+      "xP": 7.8,
+      "ceilingRating": 85,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Gaziantep FK",
+        "opponentShort": "GFK",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "İç sahada skor beklentisi yüksek"
+      ]
+    },
+    {
+      "id": "imported-p-23",
+      "name": "Ciro Immobile",
+      "team": "Beşiktaş",
+      "teamShort": "BEŞ",
+      "position": "FWD",
+      "price": 10.2,
+      "ownership": 40,
+      "xP": 8.2,
+      "ceilingRating": 88,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Alanyaspor",
+        "opponentShort": "ALA",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Penaltıcı ve birinci gol silahı"
+      ]
+    },
+    {
+      "id": "imported-p-24",
+      "name": "Krzysztof Piatek",
+      "team": "Başakşehir",
+      "teamShort": "BAŞ",
+      "position": "FWD",
+      "price": 8,
+      "ownership": 22,
+      "xP": 7,
+      "ceilingRating": 80,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Antalyaspor",
+        "opponentShort": "ANT",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Formda golcü"
+      ]
+    },
+    {
+      "id": "imported-p-25",
+      "name": "Mame Thiam",
+      "team": "Eyüpspor",
+      "teamShort": "EYÜ",
+      "position": "FWD",
+      "price": 7.2,
+      "ownership": 18,
+      "xP": 6.5,
+      "ceilingRating": 76,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Kayserispor",
+        "opponentShort": "KAY",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "İstikrarlı gol katkısı"
+      ]
+    },
+    {
+      "id": "imported-p-26",
+      "name": "Simon Banza",
+      "team": "Trabzonspor",
+      "teamShort": "TRA",
+      "position": "FWD",
+      "price": 7.5,
+      "ownership": 15,
+      "xP": 6.2,
+      "ceilingRating": 75,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Kasımpaşa",
+        "opponentShort": "KAS",
+        "isHome": true,
+        "fdr": 3,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Takımın en önemli hücum kozu"
+      ]
+    },
+    {
+      "id": "imported-p-27",
+      "name": "Ahmed Kutucu",
+      "team": "Eyüpspor",
+      "teamShort": "EYÜ",
+      "position": "FWD",
+      "price": 6.2,
+      "ownership": 11,
+      "xP": 5.6,
+      "ceilingRating": 72,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Kayserispor",
+        "opponentShort": "KAY",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Etkili performans ve uygun fiyat"
+      ]
+    },
+    {
+      "id": "imported-p-28",
+      "name": "Romulo",
+      "team": "Göztepe",
+      "teamShort": "GÖZ",
+      "position": "FWD",
+      "price": 6.5,
+      "ownership": 14,
+      "xP": 5.8,
+      "ceilingRating": 74,
+      "isPenaltyTaker": true,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Hatayspor",
+        "opponentShort": "HAT",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "Göztepe'nin hücumdaki lideri"
+      ]
+    }
+  ],
+  "tactics": {
+    "balanced": {
+      "name": "Dengeli & Banko",
+      "subtitle": "Güvenli Temel",
+      "summary": "Yüksek sahiplikli banko yıldızlar ve clean sheet dengesiyle puan tabanını koruyan ilk 11.",
+      "formation": "4-4-2",
+      "captain": "Victor Osimhen",
+      "viceCaptain": "Dusan Tadic",
+      "starters": [
+        {
+          "id": "json-p-0",
+          "name": "Fernando Muslera",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "GK",
+          "price": 6,
+          "ownership": 35,
+          "xP": 5.8,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "%49 Clean Sheet olasılığı ve maç başı 3.5 kurtarış ortalaması.",
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-1",
+          "name": "Davinson Sanchez",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "DEF",
+          "price": 5.6,
+          "ownership": 40,
+          "xP": 6.2,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-2",
+          "name": "Alexander Djiku",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "DEF",
+          "price": 5.3,
+          "ownership": 22,
+          "xP": 5.4,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-3",
+          "name": "Arthur Masuaku",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "DEF",
+          "price": 4.9,
+          "ownership": 19,
+          "xP": 5.2,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-4",
+          "name": "Bright Osayi-Samuel",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "DEF",
+          "price": 5.2,
+          "ownership": 25,
+          "xP": 5.6,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-5",
+          "name": "Dusan Tadic",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "MID",
+          "price": 9.5,
+          "ownership": 42,
+          "xP": 8.4,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-6",
+          "name": "Gabriel Sara",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "MID",
+          "price": 8.2,
+          "ownership": 38,
+          "xP": 7.9,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-7",
+          "name": "Rafa Silva",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "MID",
+          "price": 9.2,
+          "ownership": 45,
+          "xP": 8.1,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-8",
+          "name": "Barış Alper Yılmaz",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "MID",
+          "price": 8.5,
+          "ownership": 50,
+          "xP": 8,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-9",
+          "name": "Victor Osimhen",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "FWD",
+          "price": 11.5,
+          "ownership": 64,
+          "xP": 9.8,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-10",
+          "name": "Ciro Immobile",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "FWD",
+          "price": 10.2,
+          "ownership": 40,
+          "xP": 8.2,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        }
+      ],
+      "bench": []
+    },
+    "aggressive": {
+      "name": "Hücum & Agresif",
+      "subtitle": "Yüksek Gol Tavanı",
+      "summary": "Kolay iç saha eşleşmeli golcüler ve hücumcu beklere odaklanan yüksek tavanlı 3-4-3.",
+      "formation": "3-4-3",
+      "captain": "Victor Osimhen",
+      "viceCaptain": "Rafa Silva",
+      "starters": [
+        {
+          "id": "json-p-0",
+          "name": "Dominik Livakovic",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "GK",
+          "price": 5.8,
+          "ownership": 28,
+          "xP": 5.5,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "%49 Clean Sheet olasılığı ve maç başı 3.5 kurtarış ortalaması.",
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-1",
+          "name": "Davinson Sanchez",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "DEF",
+          "price": 5.6,
+          "ownership": 40,
+          "xP": 6.2,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-2",
+          "name": "Arthur Masuaku",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "DEF",
+          "price": 4.9,
+          "ownership": 19,
+          "xP": 5.2,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-3",
+          "name": "Zeki Yavru",
+          "team": "Samsunspor",
+          "teamShort": "SAM",
+          "position": "DEF",
+          "price": 4.5,
+          "ownership": 14,
+          "xP": 4.7,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Bodrum FK",
+            "opponentShort": "BOD",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Bodrum FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-4",
+          "name": "Dusan Tadic",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "MID",
+          "price": 9.5,
+          "ownership": 42,
+          "xP": 8.4,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-5",
+          "name": "Gabriel Sara",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "MID",
+          "price": 8.2,
+          "ownership": 38,
+          "xP": 7.9,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-6",
+          "name": "Rafa Silva",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "MID",
+          "price": 9.2,
+          "ownership": 45,
+          "xP": 8.1,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-7",
+          "name": "Barış Alper Yılmaz",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "MID",
+          "price": 8.5,
+          "ownership": 50,
+          "xP": 8,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-8",
+          "name": "Victor Osimhen",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "FWD",
+          "price": 11.5,
+          "ownership": 64,
+          "xP": 9.8,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-9",
+          "name": "Ciro Immobile",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "FWD",
+          "price": 10.2,
+          "ownership": 40,
+          "xP": 8.2,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-10",
+          "name": "Edin Dzeko",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "FWD",
+          "price": 9.8,
+          "ownership": 36,
+          "xP": 7.8,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        }
+      ],
+      "bench": []
+    },
+    "all_in": {
+      "name": "Sürpriz & Differential",
+      "subtitle": "Fark Yaratan Kadro",
+      "summary": "Düşük sahiplikli patlayıcı isimler ve şablon kıran cesur kaptanla fark kapatan 3-5-2.",
+      "formation": "3-5-2",
+      "captain": "Ciro Immobile",
+      "viceCaptain": "Dusan Tadic",
+      "starters": [
+        {
+          "id": "json-p-0",
+          "name": "Mert Günok",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "GK",
+          "price": 5.2,
+          "ownership": 15,
+          "xP": 4.8,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "%49 Clean Sheet olasılığı ve maç başı 3.5 kurtarış ortalaması.",
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-1",
+          "name": "Alexander Djiku",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "DEF",
+          "price": 5.3,
+          "ownership": 22,
+          "xP": 5.4,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-2",
+          "name": "Abdülkerim Bardakcı",
+          "team": "Galatasaray",
+          "teamShort": "GAL",
+          "position": "DEF",
+          "price": 5,
+          "ownership": 24,
+          "xP": 5.3,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Sivasspor",
+            "opponentShort": "SIV",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Sivasspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-3",
+          "name": "Gökhan Gül",
+          "team": "Başakşehir",
+          "teamShort": "BAŞ",
+          "position": "DEF",
+          "price": 4.4,
+          "ownership": 8,
+          "xP": 4.2,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Antalyaspor",
+            "opponentShort": "ANT",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "Defans golü (6p) + CS (4p) katsayısı ile %49 gol yememe ihtimali.",
+            "İç sahada Antalyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor.",
+            "%8 düşük sahiplik + 78 tavan puanı ile lider farkını kapatma hamlesi."
+          ]
+        },
+        {
+          "id": "json-p-4",
+          "name": "Dusan Tadic",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "MID",
+          "price": 9.5,
+          "ownership": 42,
+          "xP": 8.4,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-5",
+          "name": "Sebastian Szymanski",
+          "team": "Fenerbahçe",
+          "teamShort": "FEN",
+          "position": "MID",
+          "price": 8,
+          "ownership": 30,
+          "xP": 7.2,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GAZ",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Gaziantep FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-6",
+          "name": "Edin Visca",
+          "team": "Trabzonspor",
+          "teamShort": "TRA",
+          "position": "MID",
+          "price": 7.5,
+          "ownership": 16,
+          "xP": 6.5,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Kasımpaşa",
+            "opponentShort": "KAS",
+            "isHome": true,
+            "fdr": 3,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç saha eşleşme skoru 62/100 (FDR 3)."
+          ]
+        },
+        {
+          "id": "json-p-7",
+          "name": "Olivier Kemen",
+          "team": "Başakşehir",
+          "teamShort": "BAŞ",
+          "position": "MID",
+          "price": 6,
+          "ownership": 10,
+          "xP": 5.5,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Antalyaspor",
+            "opponentShort": "ANT",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Antalyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor.",
+            "%10 düşük sahiplik + 78 tavan puanı ile lider farkını kapatma hamlesi."
+          ]
+        },
+        {
+          "id": "json-p-8",
+          "name": "Emre Kılınç",
+          "team": "Samsunspor",
+          "teamShort": "SAM",
+          "position": "MID",
+          "price": 5.8,
+          "ownership": 9,
+          "xP": 5.2,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Bodrum FK",
+            "opponentShort": "BOD",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Bodrum FK (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor.",
+            "%9 düşük sahiplik + 78 tavan puanı ile lider farkını kapatma hamlesi."
+          ]
+        },
+        {
+          "id": "json-p-9",
+          "name": "Ciro Immobile",
+          "team": "Beşiktaş",
+          "teamShort": "BEŞ",
+          "position": "FWD",
+          "price": 10.2,
+          "ownership": 40,
+          "xP": 8.2,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Alanyaspor",
+            "opponentShort": "ALA",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Alanyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "json-p-10",
+          "name": "Krzysztof Piatek",
+          "team": "Başakşehir",
+          "teamShort": "BAŞ",
+          "position": "FWD",
+          "price": 8,
+          "ownership": 22,
+          "xP": 7,
+          "ceilingRating": 78,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Antalyaspor",
+            "opponentShort": "ANT",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 6,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "İç sahada Antalyaspor (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
+          ]
+        }
+      ],
+      "bench": []
+    }
+  }
 }
