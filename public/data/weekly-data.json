@@ -1,7 +1,7 @@
 {
   "gameweek": 15,
   "weekLabel": "15. Hafta · Canlı 2026-27 Analizi",
-  "updatedAt": "2026-12-06T21:11:44.928Z",
+  "updatedAt": "2026-12-11T15:18:02.304Z",
   "generatedBy": {
     "model": "espn-statistical",
     "usedGrounding": false
@@ -12,11 +12,11 @@
       "homeTeam": "Erzurumspor FK",
       "awayTeam": "Kasımpaşa",
       "kickoff": "Cumartesi 13:30",
-      "predictedScore": "1 - 1",
-      "predictedResult": "MS X",
-      "confidence": 58,
-      "keyPick": "Dengeli Mücadele / KG Var",
-      "reasoning": "Erzurumspor FK (13. sıra) ile Kasımpaşa (8. sıra) güncel puan ve gol istatistiklerine dayalı istatistiksel tahmin.",
+      "predictedScore": "1 - 2",
+      "predictedResult": "MS 2",
+      "confidence": 66,
+      "keyPick": "Kasımpaşa Galibiyeti",
+      "reasoning": "Erzurumspor FK (13. sıra) ile Kasımpaşa (7. sıra) güncel puan ve gol istatistiklerine dayalı istatistiksel tahmin.",
       "fdrHome": 2,
       "fdrAway": 2
     },
@@ -55,7 +55,7 @@
       "predictedResult": "MS 1",
       "confidence": 78,
       "keyPick": "Kocaelispor Galibiyeti",
-      "reasoning": "Kocaelispor (7. sıra) ile Gençlerbirliği (12. sıra) güncel puan ve gol istatistiklerine dayalı istatistiksel tahmin.",
+      "reasoning": "Kocaelispor (8. sıra) ile Gençlerbirliği (12. sıra) güncel puan ve gol istatistiklerine dayalı istatistiksel tahmin.",
       "fdrHome": 2,
       "fdrAway": 3
     },
@@ -130,8 +130,8 @@
       "xP": 7.3,
       "x2Points": 14.6,
       "x3Points": 22,
-      "ownership": 54,
-      "rationale": "2026-27 sezonu: 11 maç, 12 gol, 0 asist (son maçta ilk 11)."
+      "ownership": 57,
+      "rationale": "2026-27 sezonu: 12 maç, 13 gol, 0 asist (son maçta ilk 11)."
     },
     {
       "playerName": "Onur Bulut",
@@ -402,7 +402,7 @@
       "position": "GK",
       "price": 5.6,
       "ownership": 24,
-      "xP": 4.84,
+      "xP": 4.81,
       "ceilingRating": 71,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -417,8 +417,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
-        "%40 Clean Sheet olasılığı ve maç başı 2.8 kurtarış ortalaması.",
+        "2026-27 sezonu: 14 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "%40 Clean Sheet olasılığı ve maç başı 2.7 kurtarış ortalaması.",
         "Deplasman eşleşme skoru 83/100 (FDR 1)."
       ]
     },
@@ -428,8 +428,8 @@
       "team": "Beşiktaş",
       "teamShort": "BJK",
       "position": "FWD",
-      "price": 10.1,
-      "ownership": 54,
+      "price": 10.3,
+      "ownership": 57,
       "xP": 7.32,
       "ceilingRating": 97,
       "isPenaltyTaker": false,
@@ -445,7 +445,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 11 maç, 12 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 12 maç, 13 gol, 0 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 83/100 (FDR 1)."
       ]
     },
@@ -455,10 +455,10 @@
       "team": "Beşiktaş",
       "teamShort": "BJK",
       "position": "FWD",
-      "price": 8.8,
-      "ownership": 40,
-      "xP": 4.72,
-      "ceilingRating": 91,
+      "price": 9,
+      "ownership": 42,
+      "xP": 4.82,
+      "ceilingRating": 93,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": false,
@@ -472,7 +472,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 3 gol, 4 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 3 gol, 5 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 83/100 (FDR 1)."
       ]
     },
@@ -484,7 +484,7 @@
       "position": "MID",
       "price": 7.6,
       "ownership": 35,
-      "xP": 5.26,
+      "xP": 5,
       "ceilingRating": 81,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -499,7 +499,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 9 maç, 2 gol, 3 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 10 maç, 2 gol, 3 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 83/100 (FDR 1)."
       ]
     },
@@ -511,7 +511,7 @@
       "position": "FWD",
       "price": 8.3,
       "ownership": 34,
-      "xP": 3.9,
+      "xP": 3.79,
       "ceilingRating": 80,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -526,7 +526,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 3 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 3 gol, 1 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 83/100 (FDR 1)."
       ]
     },
@@ -536,10 +536,10 @@
       "team": "Beşiktaş",
       "teamShort": "BJK",
       "position": "DEF",
-      "price": 5.9,
-      "ownership": 31,
-      "xP": 5.61,
-      "ceilingRating": 77,
+      "price": 6,
+      "ownership": 33,
+      "xP": 5.81,
+      "ceilingRating": 79,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": true,
@@ -553,7 +553,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 1 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 1 gol, 3 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %40 gol yememe ihtimali.",
         "Deplasman eşleşme skoru 83/100 (FDR 1)."
       ]
@@ -566,7 +566,7 @@
       "position": "MID",
       "price": 7.2,
       "ownership": 31,
-      "xP": 3.8,
+      "xP": 3.71,
       "ceilingRating": 77,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -581,7 +581,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 1 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 1 gol, 2 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 83/100 (FDR 1)."
       ]
     },
@@ -896,7 +896,7 @@
       "position": "GK",
       "price": 4.6,
       "ownership": 12,
-      "xP": 4.67,
+      "xP": 4.9,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -911,8 +911,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 2 maç, 0 gol, 0 asist (son maçta ilk 11).",
-        "%41 Clean Sheet olasılığı ve maç başı 2.0 kurtarış ortalaması.",
+        "2026-27 sezonu: 3 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "%41 Clean Sheet olasılığı ve maç başı 2.7 kurtarış ortalaması.",
         "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -922,10 +922,10 @@
       "team": "Erzurumspor FK",
       "teamShort": "ERZ",
       "position": "FWD",
-      "price": 6.5,
-      "ownership": 22,
-      "xP": 3.71,
-      "ceilingRating": 75,
+      "price": 6.7,
+      "ownership": 24,
+      "xP": 3.98,
+      "ceilingRating": 82,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": false,
@@ -939,7 +939,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 3 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 4 gol, 1 asist (son maçta ilk 11).",
         "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -951,7 +951,7 @@
       "position": "MID",
       "price": 5.8,
       "ownership": 20,
-      "xP": 4.42,
+      "xP": 4.29,
       "ceilingRating": 73,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -966,7 +966,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 3 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 3 gol, 0 asist (son maçta ilk 11).",
         "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -978,7 +978,7 @@
       "position": "DEF",
       "price": 4.8,
       "ownership": 19,
-      "xP": 5.56,
+      "xP": 5.45,
       "ceilingRating": 72,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -993,7 +993,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 11 maç, 1 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 12 maç, 1 gol, 2 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %41 gol yememe ihtimali.",
         "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
       ]
@@ -1004,13 +1004,13 @@
       "team": "Erzurumspor FK",
       "teamShort": "ERZ",
       "position": "DEF",
-      "price": 4.6,
-      "ownership": 15,
-      "xP": 4.39,
-      "ceilingRating": 68,
+      "price": 4.7,
+      "ownership": 17,
+      "xP": 5.37,
+      "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
-      "isAttackingDefender": false,
+      "isAttackingDefender": true,
       "status": "available",
       "nextFixture": {
         "opponent": "Kasımpaşa",
@@ -1021,7 +1021,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 2 gol, 0 asist (son maçta ilk 11).",
+        "Defans golü (6p) + CS (4p) katsayısı ile %41 gol yememe ihtimali.",
         "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -1033,7 +1034,7 @@
       "position": "FWD",
       "price": 6,
       "ownership": 16,
-      "xP": 3.88,
+      "xP": 3.68,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -1048,7 +1049,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 9 maç, 0 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 10 maç, 0 gol, 2 asist (son maçta ilk 11).",
         "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -1060,7 +1061,7 @@
       "position": "DEF",
       "price": 4.5,
       "ownership": 14,
-      "xP": 4.19,
+      "xP": 4.15,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -1075,7 +1076,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 0 gol, 1 asist (son maçta ilk 11).",
         "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -1158,7 +1159,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 6 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 7 maç, 0 gol, 0 asist (son maçta ilk 11).",
         "%18 Clean Sheet olasılığı ve maç başı 3.2 kurtarış ortalaması.",
         "İç saha eşleşme skoru 36/100 (FDR 5)."
       ]
@@ -1171,7 +1172,7 @@
       "position": "DEF",
       "price": 4.7,
       "ownership": 17,
-      "xP": 3.67,
+      "xP": 3.59,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -1186,7 +1187,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 1 gol, 1 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %18 gol yememe ihtimali.",
         "İç saha eşleşme skoru 36/100 (FDR 5)."
       ]
@@ -1214,7 +1215,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 1 gol, 0 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 36/100 (FDR 5)."
       ]
     },
@@ -1226,7 +1227,7 @@
       "position": "MID",
       "price": 5.3,
       "ownership": 14,
-      "xP": 2.54,
+      "xP": 2.52,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -1241,7 +1242,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 0 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 0 gol, 1 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 36/100 (FDR 5)."
       ]
     },
@@ -1268,7 +1269,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 0 gol, 0 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 36/100 (FDR 5)."
       ]
     },
@@ -1295,7 +1296,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 10 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 11 maç, 0 gol, 0 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 36/100 (FDR 5)."
       ]
     },
@@ -1322,7 +1323,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 9 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 10 maç, 0 gol, 0 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 36/100 (FDR 5)."
       ]
     },
@@ -2069,6 +2070,34 @@
       ]
     },
     {
+      "id": "espn-173816",
+      "name": "Alexandru Maxim",
+      "team": "Gaziantep FK",
+      "teamShort": "GFK",
+      "position": "MID",
+      "price": 5.1,
+      "ownership": 10,
+      "xP": 2.8,
+      "ceilingRating": 70,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "doubtful",
+      "statusNote": "Son lig maçında oynamadı — durumu kontrol edilmeli",
+      "nextFixture": {
+        "opponent": "Beşiktaş",
+        "opponentShort": "BJK",
+        "isHome": true,
+        "fdr": 5,
+        "opponentConcededLast5": 6,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "2026-27 sezonu: 13 maç, 0 gol, 2 asist.",
+        "İç saha eşleşme skoru 34/100 (FDR 5)."
+      ]
+    },
+    {
       "id": "espn-310965",
       "name": "Kerim Çalhanoglu",
       "team": "Gaziantep FK",
@@ -2097,34 +2126,6 @@
       ]
     },
     {
-      "id": "espn-354198",
-      "name": "Trivante Stewart",
-      "team": "Gaziantep FK",
-      "teamShort": "GFK",
-      "position": "FWD",
-      "price": 5.2,
-      "ownership": 6,
-      "xP": 2.47,
-      "ceilingRating": 68,
-      "isPenaltyTaker": false,
-      "isSetPieceTaker": false,
-      "isAttackingDefender": false,
-      "status": "doubtful",
-      "statusNote": "Son lig maçında oynamadı — durumu kontrol edilmeli",
-      "nextFixture": {
-        "opponent": "Beşiktaş",
-        "opponentShort": "BJK",
-        "isHome": true,
-        "fdr": 5,
-        "opponentConcededLast5": 6,
-        "opponentCardsLast5": 10
-      },
-      "reasons": [
-        "2026-27 sezonu: 8 maç, 0 gol, 0 asist.",
-        "İç saha eşleşme skoru 34/100 (FDR 5)."
-      ]
-    },
-    {
       "id": "espn-241797",
       "name": "Irfan Can Egribayat",
       "team": "Gençlerbirliği",
@@ -2132,7 +2133,7 @@
       "position": "GK",
       "price": 4.6,
       "ownership": 14,
-      "xP": 5,
+      "xP": 4.93,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2147,8 +2148,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 1 asist (son maçta ilk 11).",
-        "%24 Clean Sheet olasılığı ve maç başı 4.5 kurtarış ortalaması.",
+        "2026-27 sezonu: 14 maç, 0 gol, 1 asist (son maçta ilk 11).",
+        "%24 Clean Sheet olasılığı ve maç başı 4.4 kurtarış ortalaması.",
         "Deplasman eşleşme skoru 48/100 (FDR 3)."
       ]
     },
@@ -2160,7 +2161,34 @@
       "position": "MID",
       "price": 5.9,
       "ownership": 21,
-      "xP": 3.56,
+      "xP": 3.49,
+      "ceilingRating": 74,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Kocaelispor",
+        "opponentShort": "KOC",
+        "isHome": false,
+        "fdr": 3,
+        "opponentConcededLast5": 5,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "2026-27 sezonu: 13 maç, 2 gol, 2 asist (son maçta ilk 11).",
+        "Deplasman eşleşme skoru 48/100 (FDR 3)."
+      ]
+    },
+    {
+      "id": "espn-231367",
+      "name": "Adama Traoré",
+      "team": "Gençlerbirliği",
+      "teamShort": "GEN",
+      "position": "FWD",
+      "price": 6.4,
+      "ownership": 21,
+      "xP": 3.09,
       "ceilingRating": 74,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2180,33 +2208,6 @@
       ]
     },
     {
-      "id": "espn-231367",
-      "name": "Adama Traoré",
-      "team": "Gençlerbirliği",
-      "teamShort": "GEN",
-      "position": "FWD",
-      "price": 6.4,
-      "ownership": 21,
-      "xP": 3.22,
-      "ceilingRating": 74,
-      "isPenaltyTaker": false,
-      "isSetPieceTaker": false,
-      "isAttackingDefender": false,
-      "status": "available",
-      "nextFixture": {
-        "opponent": "Kocaelispor",
-        "opponentShort": "KOC",
-        "isHome": false,
-        "fdr": 3,
-        "opponentConcededLast5": 5,
-        "opponentCardsLast5": 10
-      },
-      "reasons": [
-        "2026-27 sezonu: 11 maç, 2 gol, 2 asist (son maçta ilk 11).",
-        "Deplasman eşleşme skoru 48/100 (FDR 3)."
-      ]
-    },
-    {
       "id": "espn-290081",
       "name": "Tiago Gouveia",
       "team": "Gençlerbirliği",
@@ -2214,7 +2215,7 @@
       "position": "FWD",
       "price": 6.2,
       "ownership": 19,
-      "xP": 2.87,
+      "xP": 2.81,
       "ceilingRating": 77,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2229,7 +2230,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 2 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 2 gol, 1 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 48/100 (FDR 3)."
       ]
     },
@@ -2241,7 +2242,7 @@
       "position": "FWD",
       "price": 6.1,
       "ownership": 17,
-      "xP": 2.85,
+      "xP": 2.78,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2256,7 +2257,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 10 maç, 2 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 11 maç, 2 gol, 0 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 48/100 (FDR 3)."
       ]
     },
@@ -2268,7 +2269,7 @@
       "position": "DEF",
       "price": 4.6,
       "ownership": 15,
-      "xP": 3.77,
+      "xP": 3.66,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2283,7 +2284,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 8 maç, 1 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 9 maç, 1 gol, 0 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 48/100 (FDR 3)."
       ]
     },
@@ -2310,7 +2311,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 48/100 (FDR 3)."
       ]
     },
@@ -2378,7 +2379,7 @@
       "position": "GK",
       "price": 4.6,
       "ownership": 12,
-      "xP": 5.43,
+      "xP": 5.44,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2393,8 +2394,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 10 maç, 0 gol, 0 asist (son maçta ilk 11).",
-        "%46 Clean Sheet olasılığı ve maç başı 3.8 kurtarış ortalaması.",
+        "2026-27 sezonu: 11 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "%47 Clean Sheet olasılığı ve maç başı 3.7 kurtarış ortalaması.",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -2406,7 +2407,7 @@
       "position": "FWD",
       "price": 7.5,
       "ownership": 34,
-      "xP": 6.37,
+      "xP": 6.03,
       "ceilingRating": 90,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2421,23 +2422,23 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 7 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 7 gol, 2 asist (son maçta ilk 11).",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
     {
-      "id": "espn-320217",
-      "name": "Novatus Miroshi",
+      "id": "espn-290184",
+      "name": "Alexis Antunes",
       "team": "Göztepe",
       "teamShort": "GÖZ",
-      "position": "DEF",
-      "price": 4.7,
-      "ownership": 17,
-      "xP": 6.17,
-      "ceilingRating": 70,
+      "position": "MID",
+      "price": 5.7,
+      "ownership": 19,
+      "xP": 4.01,
+      "ceilingRating": 72,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
-      "isAttackingDefender": true,
+      "isAttackingDefender": false,
       "status": "available",
       "nextFixture": {
         "opponent": "Konyaspor",
@@ -2448,8 +2449,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 11 maç, 2 gol, 0 asist (son maçta ilk 11).",
-        "Defans golü (6p) + CS (4p) katsayısı ile %46 gol yememe ihtimali.",
+        "2026-27 sezonu: 12 maç, 1 gol, 2 asist (son maçta ilk 11).",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -2461,7 +2461,7 @@
       "position": "FWD",
       "price": 6,
       "ownership": 16,
-      "xP": 3.58,
+      "xP": 3.53,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2476,7 +2476,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 0 gol, 2 asist (son maçta ilk 11).",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -2488,7 +2488,7 @@
       "position": "MID",
       "price": 5.4,
       "ownership": 15,
-      "xP": 3.2,
+      "xP": 3.21,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2503,7 +2503,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 1 gol, 0 asist (son maçta ilk 11).",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -2530,7 +2530,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 1 gol, 0 asist (son maçta ilk 11).",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -2542,7 +2542,7 @@
       "position": "MID",
       "price": 5.3,
       "ownership": 14,
-      "xP": 3.45,
+      "xP": 3.33,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2557,7 +2557,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 10 maç, 0 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 11 maç, 0 gol, 1 asist (son maçta ilk 11).",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -2569,7 +2569,7 @@
       "position": "MID",
       "price": 5.4,
       "ownership": 14,
-      "xP": 6.13,
+      "xP": 6.14,
       "ceilingRating": 73,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2590,18 +2590,18 @@
       ]
     },
     {
-      "id": "espn-387319",
-      "name": "Ege Yildirim",
+      "id": "espn-320217",
+      "name": "Novatus Miroshi",
       "team": "Göztepe",
       "teamShort": "GÖZ",
       "position": "DEF",
-      "price": 4.2,
-      "ownership": 6,
-      "xP": 4.25,
-      "ceilingRating": 68,
+      "price": 4.5,
+      "ownership": 11,
+      "xP": 6.22,
+      "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
-      "isAttackingDefender": false,
+      "isAttackingDefender": true,
       "status": "doubtful",
       "statusNote": "Son lig maçında oynamadı — durumu kontrol edilmeli",
       "nextFixture": {
@@ -2613,7 +2613,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 8 maç, 0 gol, 0 asist.",
+        "2026-27 sezonu: 11 maç, 2 gol, 0 asist.",
+        "Defans golü (6p) + CS (4p) katsayısı ile %47 gol yememe ihtimali.",
         "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -2872,7 +2873,7 @@
       "position": "GK",
       "price": 5,
       "ownership": 12,
-      "xP": 4.9,
+      "xP": 4.87,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2887,8 +2888,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
-        "%37 Clean Sheet olasılığı ve maç başı 3.3 kurtarış ortalaması.",
+        "2026-27 sezonu: 14 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "%37 Clean Sheet olasılığı ve maç başı 3.2 kurtarış ortalaması.",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -2900,7 +2901,7 @@
       "position": "FWD",
       "price": 8.8,
       "ownership": 39,
-      "xP": 5.82,
+      "xP": 5.54,
       "ceilingRating": 95,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2915,7 +2916,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 9 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 9 gol, 2 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -2925,10 +2926,10 @@
       "team": "Kasımpaşa",
       "teamShort": "KAS",
       "position": "DEF",
-      "price": 5.5,
-      "ownership": 24,
-      "xP": 6.16,
-      "ceilingRating": 77,
+      "price": 5.6,
+      "ownership": 26,
+      "xP": 6.23,
+      "ceilingRating": 79,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": true,
@@ -2942,7 +2943,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 3 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 3 gol, 3 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %37 gol yememe ihtimali.",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
@@ -2955,7 +2956,7 @@
       "position": "MID",
       "price": 6.7,
       "ownership": 23,
-      "xP": 5.2,
+      "xP": 4.83,
       "ceilingRating": 76,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2970,7 +2971,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 9 maç, 1 gol, 4 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 10 maç, 1 gol, 4 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -2982,7 +2983,7 @@
       "position": "DEF",
       "price": 5.3,
       "ownership": 19,
-      "xP": 5.59,
+      "xP": 5.48,
       "ceilingRating": 72,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -2997,7 +2998,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 2 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 2 gol, 1 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %37 gol yememe ihtimali.",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
@@ -3010,7 +3011,7 @@
       "position": "FWD",
       "price": 7,
       "ownership": 19,
-      "xP": 3.46,
+      "xP": 3.36,
       "ceilingRating": 72,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3025,7 +3026,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 9 maç, 1 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 10 maç, 1 gol, 2 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -3037,7 +3038,7 @@
       "position": "MID",
       "price": 6.2,
       "ownership": 17,
-      "xP": 3.22,
+      "xP": 3.13,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3052,19 +3053,19 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 1 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 1 gol, 1 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
     {
-      "id": "espn-364830",
-      "name": "Marcus Rafferty",
+      "id": "espn-188053",
+      "name": "Kerem Demirbay",
       "team": "Kasımpaşa",
       "teamShort": "KAS",
       "position": "MID",
       "price": 5.8,
-      "ownership": 11,
-      "xP": 3.7,
+      "ownership": 10,
+      "xP": 3.15,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3080,19 +3081,19 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 11 maç, 1 gol, 1 asist.",
+        "2026-27 sezonu: 12 maç, 0 gol, 2 asist.",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
     {
-      "id": "espn-369974",
-      "name": "Ayberk Karapo",
+      "id": "espn-276799",
+      "name": "Ali Yavuz Kol",
       "team": "Kasımpaşa",
       "teamShort": "KAS",
-      "position": "DEF",
-      "price": 4.7,
-      "ownership": 6,
-      "xP": 3.79,
+      "position": "FWD",
+      "price": 6.2,
+      "ownership": 8,
+      "xP": 2.89,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3108,7 +3109,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 0 gol, 0 asist.",
+        "2026-27 sezonu: 12 maç, 0 gol, 1 asist.",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -3135,7 +3136,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 0 gol, 0 asist (son maçta ilk 11).",
         "%52 Clean Sheet olasılığı ve maç başı 3.0 kurtarış ortalaması.",
         "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
       ]
@@ -3146,10 +3147,10 @@
       "team": "Kocaelispor",
       "teamShort": "KOC",
       "position": "MID",
-      "price": 7.2,
-      "ownership": 29,
-      "xP": 6.27,
-      "ceilingRating": 86,
+      "price": 7.4,
+      "ownership": 31,
+      "xP": 6.31,
+      "ceilingRating": 88,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": false,
@@ -3163,7 +3164,34 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 6 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 6 gol, 2 asist (son maçta ilk 11).",
+        "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
+      ]
+    },
+    {
+      "id": "espn-223325",
+      "name": "Florian Ayé",
+      "team": "Kocaelispor",
+      "teamShort": "KOC",
+      "position": "FWD",
+      "price": 7,
+      "ownership": 19,
+      "xP": 3.78,
+      "ceilingRating": 72,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Gençlerbirliği",
+        "opponentShort": "GEN",
+        "isHome": true,
+        "fdr": 2,
+        "opponentConcededLast5": 9,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "2026-27 sezonu: 11 maç, 2 gol, 1 asist (son maçta ilk 11).",
         "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -3175,7 +3203,7 @@
       "position": "DEF",
       "price": 5.2,
       "ownership": 17,
-      "xP": 7.38,
+      "xP": 7.03,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3190,35 +3218,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 8 maç, 2 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 9 maç, 2 gol, 0 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %52 gol yememe ihtimali.",
-        "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
-      ]
-    },
-    {
-      "id": "espn-223325",
-      "name": "Florian Ayé",
-      "team": "Kocaelispor",
-      "teamShort": "KOC",
-      "position": "FWD",
-      "price": 6.8,
-      "ownership": 17,
-      "xP": 3.24,
-      "ceilingRating": 70,
-      "isPenaltyTaker": false,
-      "isSetPieceTaker": false,
-      "isAttackingDefender": false,
-      "status": "available",
-      "nextFixture": {
-        "opponent": "Gençlerbirliği",
-        "opponentShort": "GEN",
-        "isHome": true,
-        "fdr": 2,
-        "opponentConcededLast5": 9,
-        "opponentCardsLast5": 10
-      },
-      "reasons": [
-        "2026-27 sezonu: 10 maç, 1 gol, 1 asist (son maçta ilk 11).",
         "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -3230,7 +3231,7 @@
       "position": "FWD",
       "price": 6.7,
       "ownership": 16,
-      "xP": 3.46,
+      "xP": 3.42,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3245,7 +3246,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 0 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 0 gol, 2 asist (son maçta ilk 11).",
         "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -3272,7 +3273,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 1 gol, 0 asist (son maçta ilk 11).",
         "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -3284,7 +3285,7 @@
       "position": "FWD",
       "price": 6.7,
       "ownership": 16,
-      "xP": 3.95,
+      "xP": 3.81,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3299,7 +3300,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 8 maç, 0 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 9 maç, 0 gol, 2 asist (son maçta ilk 11).",
         "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
       ]
     },
@@ -3614,7 +3615,7 @@
       "position": "GK",
       "price": 4.6,
       "ownership": 12,
-      "xP": 3.83,
+      "xP": 4.14,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3629,8 +3630,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 5 maç, 0 gol, 0 asist (son maçta ilk 11).",
-        "%16 Clean Sheet olasılığı ve maç başı 2.6 kurtarış ortalaması.",
+        "2026-27 sezonu: 6 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "%16 Clean Sheet olasılığı ve maç başı 3.5 kurtarış ortalaması.",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -3640,10 +3641,10 @@
       "team": "Samsunspor",
       "teamShort": "SAM",
       "position": "FWD",
-      "price": 6.9,
-      "ownership": 26,
-      "xP": 5.45,
-      "ceilingRating": 79,
+      "price": 7,
+      "ownership": 28,
+      "xP": 5.49,
+      "ceilingRating": 81,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": false,
@@ -3657,7 +3658,34 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 8 maç, 4 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 9 maç, 4 gol, 3 asist (son maçta ilk 11).",
+        "Deplasman eşleşme skoru 67/100 (FDR 2)."
+      ]
+    },
+    {
+      "id": "espn-267519",
+      "name": "Mohamed Bayo",
+      "team": "Samsunspor",
+      "teamShort": "SAM",
+      "position": "FWD",
+      "price": 6.7,
+      "ownership": 24,
+      "xP": 4.36,
+      "ceilingRating": 77,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Alanyaspor",
+        "opponentShort": "ALA",
+        "isHome": false,
+        "fdr": 2,
+        "opponentConcededLast5": 8,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "2026-27 sezonu: 10 maç, 4 gol, 1 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -3669,7 +3697,7 @@
       "position": "DEF",
       "price": 4.8,
       "ownership": 19,
-      "xP": 4.26,
+      "xP": 4.15,
       "ceilingRating": 72,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3685,35 +3713,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 1 gol, 2 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %16 gol yememe ihtimali.",
-        "Deplasman eşleşme skoru 67/100 (FDR 2)."
-      ]
-    },
-    {
-      "id": "espn-267519",
-      "name": "Mohamed Bayo",
-      "team": "Samsunspor",
-      "teamShort": "SAM",
-      "position": "FWD",
-      "price": 6.2,
-      "ownership": 19,
-      "xP": 3.52,
-      "ceilingRating": 72,
-      "isPenaltyTaker": false,
-      "isSetPieceTaker": false,
-      "isAttackingDefender": false,
-      "status": "available",
-      "nextFixture": {
-        "opponent": "Alanyaspor",
-        "opponentShort": "ALA",
-        "isHome": false,
-        "fdr": 2,
-        "opponentConcededLast5": 8,
-        "opponentCardsLast5": 10
-      },
-      "reasons": [
-        "2026-27 sezonu: 9 maç, 2 gol, 1 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -3725,7 +3726,7 @@
       "position": "DEF",
       "price": 4.7,
       "ownership": 17,
-      "xP": 4.33,
+      "xP": 4.26,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3740,7 +3741,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 2 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 2 gol, 0 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %16 gol yememe ihtimali.",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
@@ -3753,7 +3754,7 @@
       "position": "MID",
       "price": 5.5,
       "ownership": 17,
-      "xP": 3.11,
+      "xP": 3.02,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3768,7 +3769,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 1 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 1 gol, 1 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -3780,7 +3781,7 @@
       "position": "MID",
       "price": 5.3,
       "ownership": 14,
-      "xP": 2.98,
+      "xP": 2.87,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3795,7 +3796,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 7 maç, 0 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 8 maç, 0 gol, 1 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 67/100 (FDR 2)."
       ]
     },
@@ -3863,7 +3864,7 @@
       "position": "GK",
       "price": 5.6,
       "ownership": 24,
-      "xP": 5.12,
+      "xP": 5.16,
       "ceilingRating": 71,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3878,8 +3879,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
-        "%32 Clean Sheet olasılığı ve maç başı 4.2 kurtarış ortalaması.",
+        "2026-27 sezonu: 14 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "%32 Clean Sheet olasılığı ve maç başı 4.3 kurtarış ortalaması.",
         "Deplasman eşleşme skoru 34/100 (FDR 4)."
       ]
     },
@@ -3889,9 +3890,9 @@
       "team": "Trabzonspor",
       "teamShort": "TS",
       "position": "FWD",
-      "price": 10.1,
-      "ownership": 55,
-      "xP": 5.03,
+      "price": 10.4,
+      "ownership": 57,
+      "xP": 5.04,
       "ceilingRating": 97,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3906,7 +3907,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 9 gol, 4 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 10 gol, 4 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 34/100 (FDR 4)."
       ]
     },
@@ -3918,7 +3919,7 @@
       "position": "MID",
       "price": 8.5,
       "ownership": 46,
-      "xP": 4.8,
+      "xP": 4.63,
       "ceilingRating": 97,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -3933,7 +3934,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 4 gol, 6 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 4 gol, 6 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 34/100 (FDR 4)."
       ]
     },
@@ -3943,10 +3944,10 @@
       "team": "Trabzonspor",
       "teamShort": "TS",
       "position": "MID",
-      "price": 7.3,
-      "ownership": 31,
-      "xP": 3.34,
-      "ceilingRating": 77,
+      "price": 7.4,
+      "ownership": 33,
+      "xP": 3.45,
+      "ceilingRating": 79,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": false,
@@ -3960,7 +3961,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 2 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 2 gol, 2 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 34/100 (FDR 4)."
       ]
     },
@@ -3970,10 +3971,10 @@
       "team": "Trabzonspor",
       "teamShort": "TS",
       "position": "FWD",
-      "price": 8,
-      "ownership": 31,
-      "xP": 2.95,
-      "ceilingRating": 82,
+      "price": 8.2,
+      "ownership": 33,
+      "xP": 3.1,
+      "ceilingRating": 84,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": false,
@@ -3987,7 +3988,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 11 maç, 2 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 12 maç, 2 gol, 2 asist (son maçta ilk 11).",
         "Deplasman eşleşme skoru 34/100 (FDR 4)."
       ]
     },
@@ -3997,10 +3998,10 @@
       "team": "Trabzonspor",
       "teamShort": "TS",
       "position": "DEF",
-      "price": 5.9,
-      "ownership": 31,
-      "xP": 4.49,
-      "ceilingRating": 77,
+      "price": 6,
+      "ownership": 33,
+      "xP": 4.6,
+      "ceilingRating": 79,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
       "isAttackingDefender": true,
@@ -4014,7 +4015,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 1 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 1 gol, 3 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %32 gol yememe ihtimali.",
         "Deplasman eşleşme skoru 34/100 (FDR 4)."
       ]
@@ -4042,7 +4043,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 1 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 1 gol, 1 asist (son maçta ilk 11).",
         "Defans golü (6p) + CS (4p) katsayısı ile %32 gol yememe ihtimali.",
         "Deplasman eşleşme skoru 34/100 (FDR 4)."
       ]
@@ -4111,7 +4112,7 @@
       "position": "GK",
       "price": 4.6,
       "ownership": 12,
-      "xP": 4.71,
+      "xP": 4.64,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -4126,8 +4127,8 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 0 gol, 0 asist (son maçta ilk 11).",
-        "%32 Clean Sheet olasılığı ve maç başı 3.1 kurtarış ortalaması.",
+        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "%32 Clean Sheet olasılığı ve maç başı 2.9 kurtarış ortalaması.",
         "İç saha eşleşme skoru 64/100 (FDR 3)."
       ]
     },
@@ -4139,7 +4140,7 @@
       "position": "FWD",
       "price": 7.4,
       "ownership": 32,
-      "xP": 4.86,
+      "xP": 4.64,
       "ceilingRating": 88,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -4154,7 +4155,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 13 maç, 7 gol, 1 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 14 maç, 7 gol, 1 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 64/100 (FDR 3)."
       ]
     },
@@ -4166,7 +4167,7 @@
       "position": "FWD",
       "price": 7.2,
       "ownership": 30,
-      "xP": 5.01,
+      "xP": 4.76,
       "ceilingRating": 88,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -4181,7 +4182,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 11 maç, 4 gol, 4 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 12 maç, 4 gol, 4 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 64/100 (FDR 3)."
       ]
     },
@@ -4193,6 +4194,33 @@
       "position": "FWD",
       "price": 6,
       "ownership": 17,
+      "xP": 3.25,
+      "ceilingRating": 70,
+      "isPenaltyTaker": false,
+      "isSetPieceTaker": false,
+      "isAttackingDefender": false,
+      "status": "available",
+      "nextFixture": {
+        "opponent": "Lig Rakibi",
+        "opponentShort": "LİG",
+        "isHome": true,
+        "fdr": 3,
+        "opponentConcededLast5": 7,
+        "opponentCardsLast5": 10
+      },
+      "reasons": [
+        "2026-27 sezonu: 11 maç, 1 gol, 1 asist (son maçta ilk 11).",
+        "İç saha eşleşme skoru 64/100 (FDR 3)."
+      ]
+    },
+    {
+      "id": "espn-205323",
+      "name": "Fredy",
+      "team": "Çorum FK",
+      "teamShort": "ÇOR",
+      "position": "MID",
+      "price": 5.5,
+      "ownership": 16,
       "xP": 3.5,
       "ceilingRating": 70,
       "isPenaltyTaker": false,
@@ -4208,34 +4236,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 10 maç, 1 gol, 1 asist (son maçta ilk 11).",
-        "İç saha eşleşme skoru 64/100 (FDR 3)."
-      ]
-    },
-    {
-      "id": "espn-205323",
-      "name": "Fredy",
-      "team": "Çorum FK",
-      "teamShort": "ÇOR",
-      "position": "MID",
-      "price": 5.5,
-      "ownership": 16,
-      "xP": 3.67,
-      "ceilingRating": 70,
-      "isPenaltyTaker": false,
-      "isSetPieceTaker": false,
-      "isAttackingDefender": false,
-      "status": "available",
-      "nextFixture": {
-        "opponent": "Lig Rakibi",
-        "opponentShort": "LİG",
-        "isHome": true,
-        "fdr": 3,
-        "opponentConcededLast5": 7,
-        "opponentCardsLast5": 10
-      },
-      "reasons": [
-        "2026-27 sezonu: 7 maç, 0 gol, 2 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 8 maç, 0 gol, 2 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 64/100 (FDR 3)."
       ]
     },
@@ -4247,7 +4248,7 @@
       "position": "DEF",
       "price": 4.6,
       "ownership": 15,
-      "xP": 4.3,
+      "xP": 4.23,
       "ceilingRating": 68,
       "isPenaltyTaker": false,
       "isSetPieceTaker": false,
@@ -4262,7 +4263,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 8 maç, 1 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 9 maç, 1 gol, 0 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 64/100 (FDR 3)."
       ]
     },
@@ -4289,7 +4290,7 @@
         "opponentCardsLast5": 10
       },
       "reasons": [
-        "2026-27 sezonu: 12 maç, 0 gol, 0 asist (son maçta ilk 11).",
+        "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
         "İç saha eşleşme skoru 64/100 (FDR 3)."
       ]
     },
@@ -4355,7 +4356,7 @@
       "name": "Dengeli & Banko",
       "subtitle": "Güvenli Temel",
       "summary": "Yüksek taban puan, Clean Sheet dengesi ve güvenilir banko kaptan.",
-      "formation": "4-3-3",
+      "formation": "5-3-2",
       "captain": "Dusan Vlahovic",
       "viceCaptain": "Onur Bulut",
       "starters": [
@@ -4382,36 +4383,8 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 0 gol, 0 asist (son maçta ilk 11).",
             "%52 Clean Sheet olasılığı ve maç başı 3.0 kurtarış ortalaması.",
-            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
-          ]
-        },
-        {
-          "id": "espn-324323",
-          "name": "Matej Maglica",
-          "team": "Kocaelispor",
-          "teamShort": "KOC",
-          "position": "DEF",
-          "price": 5.2,
-          "ownership": 17,
-          "xP": 7.38,
-          "ceilingRating": 70,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": true,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Gençlerbirliği",
-            "opponentShort": "GEN",
-            "isHome": true,
-            "fdr": 2,
-            "opponentConcededLast5": 9,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 8 maç, 2 gol, 0 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %52 gol yememe ihtimali.",
             "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
           ]
         },
@@ -4444,31 +4417,31 @@
           ]
         },
         {
-          "id": "espn-320217",
-          "name": "Novatus Miroshi",
-          "team": "Göztepe",
-          "teamShort": "GÖZ",
+          "id": "espn-324323",
+          "name": "Matej Maglica",
+          "team": "Kocaelispor",
+          "teamShort": "KOC",
           "position": "DEF",
-          "price": 4.7,
+          "price": 5.2,
           "ownership": 17,
-          "xP": 6.17,
+          "xP": 7.03,
           "ceilingRating": 70,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": true,
           "status": "available",
           "nextFixture": {
-            "opponent": "Konyaspor",
-            "opponentShort": "KON",
+            "opponent": "Gençlerbirliği",
+            "opponentShort": "GEN",
             "isHome": true,
-            "fdr": 1,
-            "opponentConcededLast5": 7,
+            "fdr": 2,
+            "opponentConcededLast5": 9,
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 11 maç, 2 gol, 0 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %46 gol yememe ihtimali.",
-            "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
+            "2026-27 sezonu: 9 maç, 2 gol, 0 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %52 gol yememe ihtimali.",
+            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
           ]
         },
         {
@@ -4477,10 +4450,10 @@
           "team": "Kasımpaşa",
           "teamShort": "KAS",
           "position": "DEF",
-          "price": 5.5,
-          "ownership": 24,
-          "xP": 6.16,
-          "ceilingRating": 77,
+          "price": 5.6,
+          "ownership": 26,
+          "xP": 6.23,
+          "ceilingRating": 79,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": true,
@@ -4494,78 +4467,24 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 3 gol, 2 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 3 gol, 3 asist (son maçta ilk 11).",
             "Defans golü (6p) + CS (4p) katsayısı ile %37 gol yememe ihtimali.",
             "Deplasman eşleşme skoru 67/100 (FDR 2)."
           ]
         },
         {
-          "id": "espn-292252",
-          "name": "Berkan Kutlu",
-          "team": "Kocaelispor",
-          "teamShort": "KOC",
-          "position": "MID",
-          "price": 7.2,
-          "ownership": 29,
-          "xP": 6.27,
-          "ceilingRating": 86,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Gençlerbirliği",
-            "opponentShort": "GEN",
-            "isHome": true,
-            "fdr": 2,
-            "opponentConcededLast5": 9,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 13 maç, 6 gol, 1 asist (son maçta ilk 11).",
-            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
-          ]
-        },
-        {
-          "id": "espn-268478",
-          "name": "Gabriel Sara",
-          "team": "Galatasaray",
-          "teamShort": "GS",
-          "position": "MID",
-          "price": 8.1,
-          "ownership": 41,
-          "xP": 5.87,
-          "ceilingRating": 92,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Eyüpspor",
-            "opponentShort": "EYP",
-            "isHome": false,
-            "fdr": 1,
-            "opponentConcededLast5": 13,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 14 maç, 2 gol, 6 asist (son maçta ilk 11).",
-            "Deplasman eşleşme skoru 85/100 (FDR 1)."
-          ]
-        },
-        {
-          "id": "espn-272700",
-          "name": "Orkun Kökçü",
+          "id": "espn-216420",
+          "name": "Amir Murillo",
           "team": "Beşiktaş",
           "teamShort": "BJK",
-          "position": "MID",
-          "price": 7.6,
-          "ownership": 35,
-          "xP": 5.26,
-          "ceilingRating": 81,
+          "position": "DEF",
+          "price": 6,
+          "ownership": 33,
+          "xP": 5.81,
+          "ceilingRating": 79,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
-          "isAttackingDefender": false,
+          "isAttackingDefender": true,
           "status": "available",
           "nextFixture": {
             "opponent": "Gaziantep FK",
@@ -4576,323 +4495,9 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 9 maç, 2 gol, 3 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 13 maç, 1 gol, 3 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %40 gol yememe ihtimali.",
             "Deplasman eşleşme skoru 83/100 (FDR 1)."
-          ]
-        },
-        {
-          "id": "espn-235677",
-          "name": "Dusan Vlahovic",
-          "team": "Beşiktaş",
-          "teamShort": "BJK",
-          "position": "FWD",
-          "price": 10.1,
-          "ownership": 54,
-          "xP": 7.32,
-          "ceilingRating": 97,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Gaziantep FK",
-            "opponentShort": "GFK",
-            "isHome": false,
-            "fdr": 1,
-            "opponentConcededLast5": 9,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 11 maç, 12 gol, 0 asist (son maçta ilk 11).",
-            "Deplasman eşleşme skoru 83/100 (FDR 1)."
-          ]
-        },
-        {
-          "id": "espn-297074",
-          "name": "Juan",
-          "team": "Göztepe",
-          "teamShort": "GÖZ",
-          "position": "FWD",
-          "price": 7.5,
-          "ownership": 34,
-          "xP": 6.37,
-          "ceilingRating": 90,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Konyaspor",
-            "opponentShort": "KON",
-            "isHome": true,
-            "fdr": 1,
-            "opponentConcededLast5": 7,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 13 maç, 7 gol, 2 asist (son maçta ilk 11).",
-            "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
-          ]
-        },
-        {
-          "id": "espn-288482",
-          "name": "Adrian Benedyczak",
-          "team": "Kasımpaşa",
-          "teamShort": "KAS",
-          "position": "FWD",
-          "price": 8.8,
-          "ownership": 39,
-          "xP": 5.82,
-          "ceilingRating": 95,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Erzurumspor FK",
-            "opponentShort": "ERZ",
-            "isHome": false,
-            "fdr": 2,
-            "opponentConcededLast5": 8,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 13 maç, 9 gol, 2 asist (son maçta ilk 11).",
-            "Deplasman eşleşme skoru 67/100 (FDR 2)."
-          ]
-        }
-      ],
-      "bench": [
-        {
-          "id": "espn-284251",
-          "name": "Arda Ozcimen",
-          "team": "Göztepe",
-          "teamShort": "GÖZ",
-          "position": "GK",
-          "price": 4.6,
-          "ownership": 12,
-          "xP": 5.43,
-          "ceilingRating": 68,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Konyaspor",
-            "opponentShort": "KON",
-            "isHome": true,
-            "fdr": 1,
-            "opponentConcededLast5": 7,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 10 maç, 0 gol, 0 asist (son maçta ilk 11).",
-            "%46 Clean Sheet olasılığı ve maç başı 3.8 kurtarış ortalaması.",
-            "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
-          ]
-        },
-        {
-          "id": "espn-193149",
-          "name": "Abdülkerim Bardakçi",
-          "team": "Galatasaray",
-          "teamShort": "GS",
-          "position": "DEF",
-          "price": 5.8,
-          "ownership": 29,
-          "xP": 5.83,
-          "ceilingRating": 75,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": true,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Eyüpspor",
-            "opponentShort": "EYP",
-            "isHome": false,
-            "fdr": 1,
-            "opponentConcededLast5": 13,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 12 maç, 2 gol, 0 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %38 gol yememe ihtimali.",
-            "Deplasman eşleşme skoru 85/100 (FDR 1)."
-          ]
-        },
-        {
-          "id": "espn-355113",
-          "name": "Alexey Batrakov",
-          "team": "Galatasaray",
-          "teamShort": "GS",
-          "position": "MID",
-          "price": 7.6,
-          "ownership": 35,
-          "xP": 5.21,
-          "ceilingRating": 81,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Eyüpspor",
-            "opponentShort": "EYP",
-            "isHome": false,
-            "fdr": 1,
-            "opponentConcededLast5": 13,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 12 maç, 2 gol, 3 asist (son maçta ilk 11).",
-            "Deplasman eşleşme skoru 85/100 (FDR 1)."
-          ]
-        },
-        {
-          "id": "espn-240062",
-          "name": "Ianis Hagi",
-          "team": "Alanyaspor",
-          "teamShort": "ALA",
-          "position": "MID",
-          "price": 5.7,
-          "ownership": 19,
-          "xP": 5.39,
-          "ceilingRating": 72,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Samsunspor",
-            "opponentShort": "SAM",
-            "isHome": true,
-            "fdr": 1,
-            "opponentConcededLast5": 13,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 11 maç, 2 gol, 1 asist (son maçta ilk 11).",
-            "İç sahada Samsunspor (FDR 1) karşısında son 5 maçta 13 gol yiyen savunmaya denk geliyor."
-          ]
-        }
-      ]
-    },
-    "aggressive": {
-      "name": "Hücum & Agresif",
-      "subtitle": "Yüksek Gol Tavanı",
-      "summary": "Ofansif diziliş, kolay eşleşmeli hücumcular ve tavan puan odaklı kadro.",
-      "formation": "4-3-3",
-      "captain": "Dusan Vlahovic",
-      "viceCaptain": "Onur Bulut",
-      "starters": [
-        {
-          "id": "espn-408090",
-          "name": "Serhat Öztasdelen",
-          "team": "Kocaelispor",
-          "teamShort": "KOC",
-          "position": "GK",
-          "price": 5,
-          "ownership": 12,
-          "xP": 5.49,
-          "ceilingRating": 68,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": false,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Gençlerbirliği",
-            "opponentShort": "GEN",
-            "isHome": true,
-            "fdr": 2,
-            "opponentConcededLast5": 9,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 13 maç, 0 gol, 0 asist (son maçta ilk 11).",
-            "%52 Clean Sheet olasılığı ve maç başı 3.0 kurtarış ortalaması.",
-            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
-          ]
-        },
-        {
-          "id": "espn-324323",
-          "name": "Matej Maglica",
-          "team": "Kocaelispor",
-          "teamShort": "KOC",
-          "position": "DEF",
-          "price": 5.2,
-          "ownership": 17,
-          "xP": 7.38,
-          "ceilingRating": 70,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": true,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Gençlerbirliği",
-            "opponentShort": "GEN",
-            "isHome": true,
-            "fdr": 2,
-            "opponentConcededLast5": 9,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 8 maç, 2 gol, 0 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %52 gol yememe ihtimali.",
-            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
-          ]
-        },
-        {
-          "id": "espn-173335",
-          "name": "Onur Bulut",
-          "team": "Başakşehir",
-          "teamShort": "BŞK",
-          "position": "DEF",
-          "price": 5.3,
-          "ownership": 19,
-          "xP": 7.54,
-          "ceilingRating": 72,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": true,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Çaykur Rizespor",
-            "opponentShort": "RİZ",
-            "isHome": false,
-            "fdr": 3,
-            "opponentConcededLast5": 8,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 4 maç, 1 gol, 2 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %26 gol yememe ihtimali.",
-            "Deplasman eşleşme skoru 53/100 (FDR 3)."
-          ]
-        },
-        {
-          "id": "espn-320217",
-          "name": "Novatus Miroshi",
-          "team": "Göztepe",
-          "teamShort": "GÖZ",
-          "position": "DEF",
-          "price": 4.7,
-          "ownership": 17,
-          "xP": 6.17,
-          "ceilingRating": 70,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": true,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Konyaspor",
-            "opponentShort": "KON",
-            "isHome": true,
-            "fdr": 1,
-            "opponentConcededLast5": 7,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 11 maç, 2 gol, 0 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %46 gol yememe ihtimali.",
-            "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
           ]
         },
         {
@@ -4929,10 +4534,10 @@
           "team": "Kocaelispor",
           "teamShort": "KOC",
           "position": "MID",
-          "price": 7.2,
-          "ownership": 29,
-          "xP": 6.27,
-          "ceilingRating": 86,
+          "price": 7.4,
+          "ownership": 31,
+          "xP": 6.31,
+          "ceilingRating": 88,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": false,
@@ -4946,7 +4551,403 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 6 gol, 1 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 6 gol, 2 asist (son maçta ilk 11).",
+            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "espn-268478",
+          "name": "Gabriel Sara",
+          "team": "Galatasaray",
+          "teamShort": "GS",
+          "position": "MID",
+          "price": 8.1,
+          "ownership": 41,
+          "xP": 5.87,
+          "ceilingRating": 92,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Eyüpspor",
+            "opponentShort": "EYP",
+            "isHome": false,
+            "fdr": 1,
+            "opponentConcededLast5": 13,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 14 maç, 2 gol, 6 asist (son maçta ilk 11).",
+            "Deplasman eşleşme skoru 85/100 (FDR 1)."
+          ]
+        },
+        {
+          "id": "espn-355113",
+          "name": "Alexey Batrakov",
+          "team": "Galatasaray",
+          "teamShort": "GS",
+          "position": "MID",
+          "price": 7.6,
+          "ownership": 35,
+          "xP": 5.21,
+          "ceilingRating": 81,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Eyüpspor",
+            "opponentShort": "EYP",
+            "isHome": false,
+            "fdr": 1,
+            "opponentConcededLast5": 13,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 12 maç, 2 gol, 3 asist (son maçta ilk 11).",
+            "Deplasman eşleşme skoru 85/100 (FDR 1)."
+          ]
+        },
+        {
+          "id": "espn-235677",
+          "name": "Dusan Vlahovic",
+          "team": "Beşiktaş",
+          "teamShort": "BJK",
+          "position": "FWD",
+          "price": 10.3,
+          "ownership": 57,
+          "xP": 7.32,
+          "ceilingRating": 97,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GFK",
+            "isHome": false,
+            "fdr": 1,
+            "opponentConcededLast5": 9,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 12 maç, 13 gol, 0 asist (son maçta ilk 11).",
+            "Deplasman eşleşme skoru 83/100 (FDR 1)."
+          ]
+        },
+        {
+          "id": "espn-297074",
+          "name": "Juan",
+          "team": "Göztepe",
+          "teamShort": "GÖZ",
+          "position": "FWD",
+          "price": 7.5,
+          "ownership": 34,
+          "xP": 6.03,
+          "ceilingRating": 90,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Konyaspor",
+            "opponentShort": "KON",
+            "isHome": true,
+            "fdr": 1,
+            "opponentConcededLast5": 7,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 14 maç, 7 gol, 2 asist (son maçta ilk 11).",
+            "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
+          ]
+        }
+      ],
+      "bench": [
+        {
+          "id": "espn-284251",
+          "name": "Arda Ozcimen",
+          "team": "Göztepe",
+          "teamShort": "GÖZ",
+          "position": "GK",
+          "price": 4.6,
+          "ownership": 12,
+          "xP": 5.44,
+          "ceilingRating": 68,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Konyaspor",
+            "opponentShort": "KON",
+            "isHome": true,
+            "fdr": 1,
+            "opponentConcededLast5": 7,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 11 maç, 0 gol, 0 asist (son maçta ilk 11).",
+            "%47 Clean Sheet olasılığı ve maç başı 3.7 kurtarış ortalaması.",
+            "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "espn-288482",
+          "name": "Adrian Benedyczak",
+          "team": "Kasımpaşa",
+          "teamShort": "KAS",
+          "position": "FWD",
+          "price": 8.8,
+          "ownership": 39,
+          "xP": 5.54,
+          "ceilingRating": 95,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Erzurumspor FK",
+            "opponentShort": "ERZ",
+            "isHome": false,
+            "fdr": 2,
+            "opponentConcededLast5": 8,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 14 maç, 9 gol, 2 asist (son maçta ilk 11).",
+            "Deplasman eşleşme skoru 67/100 (FDR 2)."
+          ]
+        },
+        {
+          "id": "espn-240062",
+          "name": "Ianis Hagi",
+          "team": "Alanyaspor",
+          "teamShort": "ALA",
+          "position": "MID",
+          "price": 5.7,
+          "ownership": 19,
+          "xP": 5.39,
+          "ceilingRating": 72,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Samsunspor",
+            "opponentShort": "SAM",
+            "isHome": true,
+            "fdr": 1,
+            "opponentConcededLast5": 13,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 11 maç, 2 gol, 1 asist (son maçta ilk 11).",
+            "İç sahada Samsunspor (FDR 1) karşısında son 5 maçta 13 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "espn-211923",
+          "name": "Irfan Can Kahveci",
+          "team": "Fenerbahçe",
+          "teamShort": "FB",
+          "position": "MID",
+          "price": 7.1,
+          "ownership": 27,
+          "xP": 5.23,
+          "ceilingRating": 90,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Trabzonspor",
+            "opponentShort": "TS",
+            "isHome": true,
+            "fdr": 4,
+            "opponentConcededLast5": 3,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 13 maç, 5 gol, 4 asist.",
+            "İç saha eşleşme skoru 42/100 (FDR 4)."
+          ]
+        }
+      ]
+    },
+    "aggressive": {
+      "name": "Hücum & Agresif",
+      "subtitle": "Yüksek Gol Tavanı",
+      "summary": "Ofansif diziliş, kolay eşleşmeli hücumcular ve tavan puan odaklı kadro.",
+      "formation": "4-3-3",
+      "captain": "Dusan Vlahovic",
+      "viceCaptain": "Onur Bulut",
+      "starters": [
+        {
+          "id": "espn-408090",
+          "name": "Serhat Öztasdelen",
+          "team": "Kocaelispor",
+          "teamShort": "KOC",
+          "position": "GK",
+          "price": 5,
+          "ownership": 12,
+          "xP": 5.49,
+          "ceilingRating": 68,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gençlerbirliği",
+            "opponentShort": "GEN",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 9,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 14 maç, 0 gol, 0 asist (son maçta ilk 11).",
+            "%52 Clean Sheet olasılığı ve maç başı 3.0 kurtarış ortalaması.",
+            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "espn-324323",
+          "name": "Matej Maglica",
+          "team": "Kocaelispor",
+          "teamShort": "KOC",
+          "position": "DEF",
+          "price": 5.2,
+          "ownership": 17,
+          "xP": 7.03,
+          "ceilingRating": 70,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gençlerbirliği",
+            "opponentShort": "GEN",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 9,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 9 maç, 2 gol, 0 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %52 gol yememe ihtimali.",
+            "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "espn-173335",
+          "name": "Onur Bulut",
+          "team": "Başakşehir",
+          "teamShort": "BŞK",
+          "position": "DEF",
+          "price": 5.3,
+          "ownership": 19,
+          "xP": 7.54,
+          "ceilingRating": 72,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Çaykur Rizespor",
+            "opponentShort": "RİZ",
+            "isHome": false,
+            "fdr": 3,
+            "opponentConcededLast5": 8,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 4 maç, 1 gol, 2 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %26 gol yememe ihtimali.",
+            "Deplasman eşleşme skoru 53/100 (FDR 3)."
+          ]
+        },
+        {
+          "id": "espn-159052",
+          "name": "Cláudio Winck",
+          "team": "Kasımpaşa",
+          "teamShort": "KAS",
+          "position": "DEF",
+          "price": 5.6,
+          "ownership": 26,
+          "xP": 6.23,
+          "ceilingRating": 79,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Erzurumspor FK",
+            "opponentShort": "ERZ",
+            "isHome": false,
+            "fdr": 2,
+            "opponentConcededLast5": 8,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 14 maç, 3 gol, 3 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %37 gol yememe ihtimali.",
+            "Deplasman eşleşme skoru 67/100 (FDR 2)."
+          ]
+        },
+        {
+          "id": "espn-212334",
+          "name": "Florent Hadergjonaj",
+          "team": "Alanyaspor",
+          "teamShort": "ALA",
+          "position": "DEF",
+          "price": 4.8,
+          "ownership": 19,
+          "xP": 5.94,
+          "ceilingRating": 72,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Samsunspor",
+            "opponentShort": "SAM",
+            "isHome": true,
+            "fdr": 1,
+            "opponentConcededLast5": 13,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 14 maç, 1 gol, 2 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %45 gol yememe ihtimali.",
+            "İç sahada Samsunspor (FDR 1) karşısında son 5 maçta 13 gol yiyen savunmaya denk geliyor."
+          ]
+        },
+        {
+          "id": "espn-292252",
+          "name": "Berkan Kutlu",
+          "team": "Kocaelispor",
+          "teamShort": "KOC",
+          "position": "MID",
+          "price": 7.4,
+          "ownership": 31,
+          "xP": 6.31,
+          "ceilingRating": 88,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": false,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gençlerbirliği",
+            "opponentShort": "GEN",
+            "isHome": true,
+            "fdr": 2,
+            "opponentConcededLast5": 9,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 14 maç, 6 gol, 2 asist (son maçta ilk 11).",
             "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
           ]
         },
@@ -5010,8 +5011,8 @@
           "team": "Beşiktaş",
           "teamShort": "BJK",
           "position": "FWD",
-          "price": 10.1,
-          "ownership": 54,
+          "price": 10.3,
+          "ownership": 57,
           "xP": 7.32,
           "ceilingRating": 97,
           "isPenaltyTaker": false,
@@ -5027,7 +5028,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 11 maç, 12 gol, 0 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 12 maç, 13 gol, 0 asist (son maçta ilk 11).",
             "Deplasman eşleşme skoru 83/100 (FDR 1)."
           ]
         },
@@ -5039,7 +5040,7 @@
           "position": "FWD",
           "price": 7.5,
           "ownership": 34,
-          "xP": 6.37,
+          "xP": 6.03,
           "ceilingRating": 90,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
@@ -5054,7 +5055,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 7 gol, 2 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 7 gol, 2 asist (son maçta ilk 11).",
             "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
           ]
         },
@@ -5066,7 +5067,7 @@
           "position": "FWD",
           "price": 8.8,
           "ownership": 39,
-          "xP": 5.82,
+          "xP": 5.54,
           "ceilingRating": 95,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
@@ -5081,7 +5082,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 9 gol, 2 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 9 gol, 2 asist (son maçta ilk 11).",
             "Deplasman eşleşme skoru 67/100 (FDR 2)."
           ]
         }
@@ -5095,7 +5096,7 @@
           "position": "GK",
           "price": 4.6,
           "ownership": 12,
-          "xP": 5.43,
+          "xP": 5.44,
           "ceilingRating": 68,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
@@ -5110,37 +5111,37 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 10 maç, 0 gol, 0 asist (son maçta ilk 11).",
-            "%46 Clean Sheet olasılığı ve maç başı 3.8 kurtarış ortalaması.",
+            "2026-27 sezonu: 11 maç, 0 gol, 0 asist (son maçta ilk 11).",
+            "%47 Clean Sheet olasılığı ve maç başı 3.7 kurtarış ortalaması.",
             "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
           ]
         },
         {
-          "id": "espn-159052",
-          "name": "Cláudio Winck",
-          "team": "Kasımpaşa",
-          "teamShort": "KAS",
+          "id": "espn-305852",
+          "name": "Guram Giorbelidze",
+          "team": "Erzurumspor FK",
+          "teamShort": "ERZ",
           "position": "DEF",
-          "price": 5.5,
-          "ownership": 24,
-          "xP": 6.16,
-          "ceilingRating": 77,
+          "price": 4.8,
+          "ownership": 19,
+          "xP": 5.45,
+          "ceilingRating": 72,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": true,
           "status": "available",
           "nextFixture": {
-            "opponent": "Erzurumspor FK",
-            "opponentShort": "ERZ",
-            "isHome": false,
+            "opponent": "Kasımpaşa",
+            "opponentShort": "KAS",
+            "isHome": true,
             "fdr": 2,
-            "opponentConcededLast5": 8,
+            "opponentConcededLast5": 6,
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 3 gol, 2 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %37 gol yememe ihtimali.",
-            "Deplasman eşleşme skoru 67/100 (FDR 2)."
+            "2026-27 sezonu: 12 maç, 1 gol, 2 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %41 gol yememe ihtimali.",
+            "İç sahada Kasımpaşa (FDR 2) karşısında son 5 maçta 6 gol yiyen savunmaya denk geliyor."
           ]
         },
         {
@@ -5171,30 +5172,30 @@
           ]
         },
         {
-          "id": "espn-272700",
-          "name": "Orkun Kökçü",
-          "team": "Beşiktaş",
-          "teamShort": "BJK",
+          "id": "espn-355113",
+          "name": "Alexey Batrakov",
+          "team": "Galatasaray",
+          "teamShort": "GS",
           "position": "MID",
           "price": 7.6,
           "ownership": 35,
-          "xP": 5.26,
+          "xP": 5.21,
           "ceilingRating": 81,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": false,
           "status": "available",
           "nextFixture": {
-            "opponent": "Gaziantep FK",
-            "opponentShort": "GFK",
+            "opponent": "Eyüpspor",
+            "opponentShort": "EYP",
             "isHome": false,
             "fdr": 1,
-            "opponentConcededLast5": 9,
+            "opponentConcededLast5": 13,
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 9 maç, 2 gol, 3 asist (son maçta ilk 11).",
-            "Deplasman eşleşme skoru 83/100 (FDR 1)."
+            "2026-27 sezonu: 12 maç, 2 gol, 3 asist (son maçta ilk 11).",
+            "Deplasman eşleşme skoru 85/100 (FDR 1)."
           ]
         }
       ]
@@ -5205,7 +5206,7 @@
       "summary": "Düşük sahiplikli sürpriz isimler ve şablon kıran cesur kaptan tercihi.",
       "formation": "5-3-2",
       "captain": "Onur Bulut",
-      "viceCaptain": "Matej Maglica",
+      "viceCaptain": "Berkan Kutlu",
       "starters": [
         {
           "id": "espn-176948",
@@ -5271,7 +5272,7 @@
           "position": "DEF",
           "price": 5.2,
           "ownership": 17,
-          "xP": 7.38,
+          "xP": 7.03,
           "ceilingRating": 70,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
@@ -5286,37 +5287,9 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 8 maç, 2 gol, 0 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 9 maç, 2 gol, 0 asist (son maçta ilk 11).",
             "Defans golü (6p) + CS (4p) katsayısı ile %52 gol yememe ihtimali.",
             "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
-          ]
-        },
-        {
-          "id": "espn-320217",
-          "name": "Novatus Miroshi",
-          "team": "Göztepe",
-          "teamShort": "GÖZ",
-          "position": "DEF",
-          "price": 4.7,
-          "ownership": 17,
-          "xP": 6.17,
-          "ceilingRating": 70,
-          "isPenaltyTaker": false,
-          "isSetPieceTaker": false,
-          "isAttackingDefender": true,
-          "status": "available",
-          "nextFixture": {
-            "opponent": "Konyaspor",
-            "opponentShort": "KON",
-            "isHome": true,
-            "fdr": 1,
-            "opponentConcededLast5": 7,
-            "opponentCardsLast5": 10
-          },
-          "reasons": [
-            "2026-27 sezonu: 11 maç, 2 gol, 0 asist (son maçta ilk 11).",
-            "Defans golü (6p) + CS (4p) katsayısı ile %46 gol yememe ihtimali.",
-            "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
           ]
         },
         {
@@ -5325,10 +5298,10 @@
           "team": "Kasımpaşa",
           "teamShort": "KAS",
           "position": "DEF",
-          "price": 5.5,
-          "ownership": 24,
-          "xP": 6.16,
-          "ceilingRating": 77,
+          "price": 5.6,
+          "ownership": 26,
+          "xP": 6.23,
+          "ceilingRating": 79,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": true,
@@ -5342,7 +5315,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 3 gol, 2 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 3 gol, 3 asist (son maçta ilk 11).",
             "Defans golü (6p) + CS (4p) katsayısı ile %37 gol yememe ihtimali.",
             "Deplasman eşleşme skoru 67/100 (FDR 2)."
           ]
@@ -5376,15 +5349,43 @@
           ]
         },
         {
+          "id": "espn-216420",
+          "name": "Amir Murillo",
+          "team": "Beşiktaş",
+          "teamShort": "BJK",
+          "position": "DEF",
+          "price": 6,
+          "ownership": 33,
+          "xP": 5.81,
+          "ceilingRating": 79,
+          "isPenaltyTaker": false,
+          "isSetPieceTaker": false,
+          "isAttackingDefender": true,
+          "status": "available",
+          "nextFixture": {
+            "opponent": "Gaziantep FK",
+            "opponentShort": "GFK",
+            "isHome": false,
+            "fdr": 1,
+            "opponentConcededLast5": 9,
+            "opponentCardsLast5": 10
+          },
+          "reasons": [
+            "2026-27 sezonu: 13 maç, 1 gol, 3 asist (son maçta ilk 11).",
+            "Defans golü (6p) + CS (4p) katsayısı ile %40 gol yememe ihtimali.",
+            "Deplasman eşleşme skoru 83/100 (FDR 1)."
+          ]
+        },
+        {
           "id": "espn-292252",
           "name": "Berkan Kutlu",
           "team": "Kocaelispor",
           "teamShort": "KOC",
           "position": "MID",
-          "price": 7.2,
-          "ownership": 29,
-          "xP": 6.27,
-          "ceilingRating": 86,
+          "price": 7.4,
+          "ownership": 31,
+          "xP": 6.31,
+          "ceilingRating": 88,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": false,
@@ -5398,7 +5399,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 6 gol, 1 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 6 gol, 2 asist (son maçta ilk 11).",
             "İç sahada Gençlerbirliği (FDR 2) karşısında son 5 maçta 9 gol yiyen savunmaya denk geliyor."
           ]
         },
@@ -5462,8 +5463,8 @@
           "team": "Beşiktaş",
           "teamShort": "BJK",
           "position": "FWD",
-          "price": 10.1,
-          "ownership": 54,
+          "price": 10.3,
+          "ownership": 57,
           "xP": 7.32,
           "ceilingRating": 97,
           "isPenaltyTaker": false,
@@ -5479,7 +5480,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 11 maç, 12 gol, 0 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 12 maç, 13 gol, 0 asist (son maçta ilk 11).",
             "Deplasman eşleşme skoru 83/100 (FDR 1)."
           ]
         },
@@ -5491,7 +5492,7 @@
           "position": "FWD",
           "price": 7.5,
           "ownership": 34,
-          "xP": 6.37,
+          "xP": 6.03,
           "ceilingRating": 90,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
@@ -5506,7 +5507,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 7 gol, 2 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 7 gol, 2 asist (son maçta ilk 11).",
             "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
           ]
         }
@@ -5520,7 +5521,7 @@
           "position": "GK",
           "price": 4.6,
           "ownership": 12,
-          "xP": 5.43,
+          "xP": 5.44,
           "ceilingRating": 68,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
@@ -5535,8 +5536,8 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 10 maç, 0 gol, 0 asist (son maçta ilk 11).",
-            "%46 Clean Sheet olasılığı ve maç başı 3.8 kurtarış ortalaması.",
+            "2026-27 sezonu: 11 maç, 0 gol, 0 asist (son maçta ilk 11).",
+            "%47 Clean Sheet olasılığı ve maç başı 3.7 kurtarış ortalaması.",
             "İç sahada Konyaspor (FDR 1) karşısında son 5 maçta 7 gol yiyen savunmaya denk geliyor."
           ]
         },
@@ -5548,7 +5549,7 @@
           "position": "FWD",
           "price": 8.8,
           "ownership": 39,
-          "xP": 5.82,
+          "xP": 5.54,
           "ceilingRating": 95,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
@@ -5563,7 +5564,7 @@
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 13 maç, 9 gol, 2 asist (son maçta ilk 11).",
+            "2026-27 sezonu: 14 maç, 9 gol, 2 asist (son maçta ilk 11).",
             "Deplasman eşleşme skoru 67/100 (FDR 2)."
           ]
         },
@@ -5595,30 +5596,30 @@
           ]
         },
         {
-          "id": "espn-191946",
-          "name": "Haris Hajradinovic",
-          "team": "Kasımpaşa",
-          "teamShort": "KAS",
+          "id": "espn-226180",
+          "name": "Qazim Laçi",
+          "team": "Çaykur Rizespor",
+          "teamShort": "RİZ",
           "position": "MID",
-          "price": 6.7,
-          "ownership": 23,
-          "xP": 5.2,
-          "ceilingRating": 76,
+          "price": 6.3,
+          "ownership": 26,
+          "xP": 4.72,
+          "ceilingRating": 84,
           "isPenaltyTaker": false,
           "isSetPieceTaker": false,
           "isAttackingDefender": false,
           "status": "available",
           "nextFixture": {
-            "opponent": "Erzurumspor FK",
-            "opponentShort": "ERZ",
-            "isHome": false,
-            "fdr": 2,
+            "opponent": "Başakşehir",
+            "opponentShort": "BŞK",
+            "isHome": true,
+            "fdr": 3,
             "opponentConcededLast5": 8,
             "opponentCardsLast5": 10
           },
           "reasons": [
-            "2026-27 sezonu: 9 maç, 1 gol, 4 asist (son maçta ilk 11).",
-            "Deplasman eşleşme skoru 67/100 (FDR 2)."
+            "2026-27 sezonu: 14 maç, 4 gol, 2 asist (son maçta ilk 11).",
+            "İç saha eşleşme skoru 65/100 (FDR 3)."
           ]
         }
       ]
